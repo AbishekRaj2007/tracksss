@@ -1,0 +1,74 @@
+# payment app: paid, all in the title
+from: app.testpay
+text: You paid ₹320 to Swiggy\nTap to see details
+want: debit 320.00 | party Swiggy
+
+# payment app: name in the title, amount below
+from: app.testpay
+text: Paid to City Metro\n₹45.50
+want: debit 45.50 | party City Metro
+
+# payment app: payment successful
+from: app.testpay
+text: Payment successful\nYour payment of ₹250 to Fresh Mart was successful
+want: debit 250.00 | party Fresh Mart
+
+# payment app: successful without another verb
+from: app.testpay
+text: Payment of Rs. 1,200.00 to Pizza Place successful. UPI Ref No: 000000000801
+want: debit 1200.00 | party Pizza Place | ref 000000000801
+
+# payment app: a person paid you
+from: app.testpay
+text: Ravi Kumar paid you ₹400.00\nPaid via Test Pay
+want: credit 400.00 | party Ravi Kumar
+
+# payment app: money sent to your bank account
+from: app.testpay
+text: Ravi Kumar sent ₹400 to your bank account
+want: credit 400.00 | party Ravi Kumar
+
+# payment app: received
+from: app.testpay
+text: Money received\n₹400 received from Ravi Kumar
+want: credit 400.00 | party Ravi Kumar
+
+# payment app: cashback on top of a payment
+from: app.testpay
+text: Paid ₹320 to Swiggy\nYou earned ₹5 cashback
+want: debit 320.00 | party Swiggy
+
+# bank app: debit
+from: app.testbank
+text: Transaction alert\nINR 320.00 debited from A/c XX1234 to SWIGGY. Ref 000000000802
+want: debit 320.00 | account 1234 | party SWIGGY | ref 000000000802
+
+# payment app: someone else's payment says nothing about your money
+from: app.testpay
+text: Ravi paid ₹900 for dinner
+want: review UNCLEAR_DIRECTION
+
+# payment app: request
+from: app.testpay
+text: Ravi Kumar requested ₹200\nPay now
+want: ignored REQUEST
+
+# payment app: still pending
+from: app.testpay
+text: Payment pending\nYour payment of ₹250 to Fresh Mart is processing
+want: ignored NOT_A_PAYMENT
+
+# payment app: failed
+from: app.testpay
+text: Payment failed\nYour payment of ₹250 to Fresh Mart was not successful
+want: ignored FAILED
+
+# payment app: reward offer
+from: app.testpay
+text: Win up to ₹500\nSend money to 3 friends this week
+want: ignored OFFER
+
+# hidden by Android because it may contain a code
+from: app.testpay
+text: Test Pay\nSensitive notification content hidden
+want: ignored NOT_A_PAYMENT

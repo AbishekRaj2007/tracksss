@@ -1,0 +1,74 @@
+# OTP with an amount
+from: VM-TESTBK-T
+text: 482913 is the OTP for your txn of Rs.2,499.00 at AMAZON on card XX3456. Do not share it with anyone.
+want: ignored OTP
+
+# OTP written first
+from: VM-TESTBK-T
+text: OTP is 482913 for Rs 500.00 to be debited from A/c XX1234. Valid for 5 mins.
+want: ignored OTP
+
+# OTP message that also says paid
+from: VM-TESTBK-T
+text: Use verification code 4829 to confirm Rs.500 paid to SWIGGY.
+want: ignored OTP
+
+# Payment request
+from: VM-TESTPY-S
+text: RAVI has requested Rs.500.00 from you. On approving the request, Rs.500.00 will be debited from your A/c XX1234.
+want: ignored REQUEST
+
+# Future automatic payment
+from: VM-TESTBK-S
+text: Your A/c XX1234 will be debited with Rs.199.00 on 05-02-26 for SPOTIFY AutoPay.
+want: ignored NOT_COMPLETED
+
+# Card bill reminder
+from: VM-TESTCD-S
+text: Your Credit Card XX3456 statement is ready. Total due Rs.8,000.00, minimum due Rs.400.00 by 20-01-26. Ignore if already paid.
+want: ignored REMINDER
+
+# Declined card
+from: VM-TESTCD-S
+text: Your transaction of Rs.999.00 at BOOK SHOP on card XX3456 was declined due to insufficient limit.
+want: ignored FAILED
+
+# Failed payment with a promise to return money
+from: VM-TESTBK-S
+text: UPI payment of Rs.300.00 to CITY METRO failed. If debited, the amount will be refunded to A/c XX1234 in 3 days.
+want: ignored FAILED
+
+# Loan offer
+from: VM-TESTBK-S
+text: Congratulations! Pre-approved loan of Rs.5,00,000 can be credited to your account today. Apply now.
+want: ignored OFFER
+
+# Voucher advertising
+from: AD-SHOPPE-S
+text: You have received a voucher worth Rs.500! Click to claim your offer.
+want: ignored OFFER
+
+# Sender marked as promotional
+from: AD-SHOPPE-P
+text: Rs.250 credited to your wallet! Shop today.
+want: ignored OFFER
+
+# Balance only
+from: VM-TESTBK-S
+text: Avl Bal in A/c XX1234 as of 05-01-26 is Rs.12,345.67.
+want: ignored NOT_A_PAYMENT
+
+# Friend writing from a normal phone number
+from: +919000000001
+text: Hey I paid Rs.500 to Ravi for dinner
+want: ignored PERSONAL_NUMBER
+
+# Fake bank message from a normal phone number
+from: 9000000002
+text: Rs.9,000 credited to your A/c XX1234 by mistake. Please return it.
+want: ignored PERSONAL_NUMBER
+
+# Delivery message
+from: VM-SHOPPE-S
+text: Your parcel was received at our hub and arrives tomorrow.
+want: ignored NOT_A_PAYMENT

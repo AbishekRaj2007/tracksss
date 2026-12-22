@@ -1,0 +1,109 @@
+# Debit alert starting with the account
+from: BP-TESTBK-S
+text: Your a/c no. XXXXXXXX1234 is debited for Rs.150.00 on 05-01-26 and credited to a/c no. XXXXXXXX9999 (UPI Ref no 000000000201)
+want: debit 150.00 | account 1234 | ref 000000000201
+
+# Sent from one bank to a payment address
+from: VM-TESTBK-S
+text: Sent Rs.30.00 from Test Bank AC X1234 to juice.corner@okbank on 05-01-26.UPI Ref 000000000202. Not you, tesst.in/fraud
+want: debit 30.00 | account 1234 | party juice.corner@okbank | ref 000000000202
+
+# Received into the account from a payment address
+from: VM-TESTBK-S
+text: Received Rs.600.00 in your Test Bank AC X1234 from arun@okbank on 05-01-26.UPI Ref:000000000203.
+want: credit 600.00 | account 1234 | party arun@okbank | ref 000000000203
+
+# Credit card purchase with the name after the date
+from: VM-TESTCD-S
+text: Rs.1,180.00 spent on your Test Credit Card ending with 3456 at RAIL TICKETS on 05/01/26 via UPI (Ref No. 000000000204). Trxn. not done by you? Report at https://test.in
+want: debit 1180.00 | account 3456 | party RAIL TICKETS | ref 000000000204
+
+# Balance written before the end of the message without a space
+from: VM-TESTBK-S
+text: Rs 250.00 debited from a/c XX1234 on 05-01-26 to MILK DAIRY.Avl Bal:Rs 3,000.00.Ref:000000000205
+want: debit 250.00 | account 1234 | party MILK DAIRY | ref 000000000205
+
+# Cash deposit
+from: VM-TESTBK-S
+text: Rs.10,000.00 deposited in cash to A/c XX1234 on 05-01-26. Avl Bal Rs.22,345.67
+want: credit 10000.00 | account 1234
+
+# ATM withdrawal with total balance
+from: VM-TESTBK-S
+text: Cash withdrawal: Rs.2,000 debited from A/c XX1234 on 05-01-26. Total Bal: Rs.10,345.67
+want: debit 2000.00 | account 1234 | kind ATM
+
+# Shop whose name starts with a number
+from: VM-TESTCD-S
+text: INR 90.00 spent using Test Bank Card XX3456 on 05-Jan-26 at 24SEVEN STORE. Avl Limit: INR 45,000.00
+want: debit 90.00 | account 3456 | party 24SEVEN STORE
+
+# Bank fee
+from: VM-TESTBK-S
+text: Rs.17.70 debited from A/c XX1234 towards SMS CHARGES on 05-01-26.
+want: debit 17.70 | account 1234 | party SMS CHARGES
+
+# Interest
+from: VM-TESTBK-S
+text: Interest of Rs.112.00 credited to your A/c XX1234 on 01-01-26. Avl Bal Rs.12,457.67
+want: credit 112.00 | account 1234
+
+# Reversed charge
+from: VM-TESTBK-S
+text: Rs.17.70 has been reversed to your A/c XX1234 on 06-01-26. Ref No 000000000206
+want: credit 17.70 | account 1234 | ref 000000000206 | kind REFUND
+
+# Rent by NEFT to a named person
+from: VM-TESTBK-S
+text: NEFT of Rs.12,000.00 to MR K SURESH sent from your A/c XX1234 on 01-01-26. UTR TESTH00000000207
+want: debit 12000.00 | account 1234 | party MR K SURESH | ref TESTH00000000207
+
+# Debit alert with a warning telling you to report it
+from: VM-TESTBK-S
+text: A/c XX1234 debited INR 55.00 at PARKING LOT. If not done by you, call 18000000000. Bank never asks for OTP.
+want: debit 55.00 | account 1234 | party PARKING LOT
+
+# OTP written in capitals with a hyphen
+from: VM-TESTBK-T
+text: ONE-TIME PASSWORD for transaction INR 500.00 is 482913. Never share it.
+want: ignored OTP
+
+# Cheque that bounced
+from: VM-TESTBK-S
+text: Cheque no 000123 for Rs.5,000.00 on A/c XX1234 was returned unpaid due to insufficient funds.
+want: ignored FAILED
+
+# Automatic payment set up, with no money moved
+from: VM-TESTBK-S
+text: AutoPay mandate for Rs.199.00 to SPOTIFY is successfully created on A/c XX1234.
+want: ignored NOT_A_PAYMENT
+
+# Cashback promise inside a real payment
+from: VM-TESTPY-S
+text: Paid Rs.350.00 to FRESH MART from A/c XX1234. UPI Ref 000000000208. You will get cashback of Rs.10.
+want: debit 350.00 | account 1234 | party FRESH MART | ref 000000000208
+
+# Real payment with an OTP warning next to a short phone number
+from: VM-TESTBK-S
+text: Rs.60.00 debited from A/c XX1234 to TEA POINT on 05-01-26. Never share OTP call 18000000
+want: debit 60.00 | account 1234 | party TEA POINT
+
+# Real payment explaining what happens to failed ones
+from: VM-TESTBK-S
+text: Rs.60.00 debited from A/c XX1234 to TEA POINT on 05-01-26. If the transaction failed, money will be refunded in 3 days.
+want: debit 60.00 | account 1234 | party TEA POINT
+
+# OTP with the code at the end
+from: VM-TESTBK-T
+text: OTP for Rs.500.00 to be debited from A/c XX1234 is 482913
+want: ignored OTP
+
+# Shop whose name starts with The
+from: VM-TESTCD-S
+text: Rs.240.00 spent on Card XX3456 at THE COFFEE HOUSE on 05-01-26.
+want: debit 240.00 | account 3456 | party THE COFFEE HOUSE
+
+# The words after "to" are not a name
+from: VM-TESTBK-S
+text: Rs.240.00 debited from A/c XX1234 and sent to the beneficiary on 05-01-26. Ref 000000000209
+want: debit 240.00 | account 1234 | ref 000000000209

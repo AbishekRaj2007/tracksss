@@ -1,0 +1,99 @@
+# UPI debit naming the person after the account
+from: VM-TESTBK-S
+text: Test Bank Acct XX123 debited for Rs 500.00 on 05-Jan-26; RAVI KUMAR credited. UPI:000000000101. Call 18000000000 for dispute.
+want: debit 500.00 | account 123 | party RAVI KUMAR | ref 000000000101
+
+# UPI debit without any currency symbol
+from: AD-TESTBK-S
+text: Dear UPI user A/C X4321 debited by 80.0 on date 05Jan26 trf to CITY METRO Refno 000000000102. If not u? call 1800000000. -TESTBK
+want: debit 80.00 | account 4321 | party CITY METRO | ref 000000000102
+
+# UPI debit over several lines
+from: VM-TESTBK-S
+text: Sent Rs.1,250.50\nFrom Test Bank A/C *7788\nTo Priya Stores\nOn 05/01/26\nRef 000000000103\nNot You? Call 18000000000/SMS BLOCK UPI to 7000000000
+want: debit 1250.50 | account 7788 | party Priya Stores | ref 000000000103
+
+# UPI debit to a payment address
+from: JD-TESTBK-S
+text: Rs.45.00 debited from a/c **5566 on 05-01-26 to VPA teashop@okbank (UPI Ref No 000000000104). Not you? Call 18000000000
+want: debit 45.00 | account 5566 | party teashop@okbank | ref 000000000104
+
+# UPI details separated by slashes
+from: AX-TESTBK-S
+text: INR 210.00 debited\nA/c no. XX9012\n05-01-26, 10:15:20\nUPI/P2M/000000000105/FRESH MART\nNot you? SMS BLOCKUPI Cust ID to 919000000000
+want: debit 210.00 | account 9012 | party FRESH MART | ref 000000000105
+
+# Credit card purchase with available limit
+from: VM-TESTCD-S
+text: INR 2,499.00 spent on Test Bank Credit Card XX3456 at AMAZON IN on 05-Jan-26. Avl Lmt: INR 97,501.00. Not you? Call 18000000000
+want: debit 2499.00 | account 3456 | party AMAZON IN
+
+# Card purchase with the safety warning about OTPs
+from: VM-TESTCD-S
+text: Rs.999 spent on your Test Bank Card ending 3456 at BOOK SHOP. Avl limit Rs 50,000. Never share OTP, PIN or CVV with anyone.
+want: debit 999.00 | account 3456 | party BOOK SHOP
+
+# Card used for a purchase
+from: VM-TESTCD-S
+text: Your Debit Card xx1234 has been used for a purchase of Rs. 640.00 at PIZZA HUT on 05-01-2026. Avl Bal Rs. 8,210.10
+want: debit 640.00 | account 1234 | party PIZZA HUT
+
+# ATM withdrawal
+from: AD-TESTBK-S
+text: Rs.5000 withdrawn from A/c XX1234 at ATM S1AW000001 on 05-01-26. Avl Bal Rs.12,345.67
+want: debit 5000.00 | account 1234 | kind ATM
+
+# Automatic payment that has already happened
+from: VM-TESTBK-S
+text: Rs.199.00 has been debited from your A/c XX1234 towards SPOTIFY for AutoPay. Next payment of Rs.199.00 will be debited on 05-02-26. UMN 0001
+want: debit 199.00 | account 1234 | party SPOTIFY
+
+# Salary by NEFT
+from: VM-TESTBK-S
+text: INR 40,000.00 credited to your A/c XX1234 on 01-Jan-26 by NEFT from ACME PVT LTD. Ref No TESTN00000000106. Avl Bal INR 52,345.67
+want: credit 40000.00 | account 1234 | party ACME PVT LTD | ref TESTN00000000106
+
+# UPI credit from a person
+from: AD-TESTBK-S
+text: Dear Customer, Acct XX123 is credited with Rs 400.00 on 05-Jan-26 from RAVI KUMAR. UPI:000000000107
+want: credit 400.00 | account 123 | party RAVI KUMAR | ref 000000000107
+
+# Credit without a currency symbol
+from: AD-TESTBK-S
+text: Dear UPI user, your A/c X4321-credited by Rs.150 on 05Jan26 transfer from PRIYA S Ref No 000000000108 -TESTBK
+want: credit 150.00 | account 4321 | party PRIYA S | ref 000000000108
+
+# Someone paid you
+from: VM-TESTPY-S
+text: ARUN paid you Rs.75. The money is in your bank account XX1234. UPI Ref: 000000000109
+want: credit 75.00 | account 1234 | party ARUN | ref 000000000109
+
+# Refund
+from: VM-TESTCD-S
+text: Refund of Rs.640.00 from PIZZA HUT has been credited to your Card XX3456 on 07-01-26.
+want: credit 640.00 | account 3456 | party PIZZA HUT | kind REFUND
+
+# Failed payment whose money has come back
+from: VM-TESTBK-S
+text: Your UPI txn of Rs.300.00 failed and the amount has been credited back to your A/c XX1234. Ref 000000000110
+want: credit 300.00 | account 1234 | ref 000000000110 | kind REFUND
+
+# Card company confirming a bill payment
+from: VM-TESTCD-S
+text: Payment of Rs 8,000.00 has been received on your Test Bank Credit Card XX3456 on 06-01-26. Thank you.
+want: credit 8000.00 | account 3456 | kind CARD_BILL
+
+# Bank side of a card bill payment
+from: VM-TESTBK-S
+text: Rs.8,000.00 debited from A/c XX1234 towards Credit Card bill payment on 06-01-26. Ref 000000000111
+want: debit 8000.00 | account 1234 | ref 000000000111 | kind CARD_BILL
+
+# Large amount with Indian commas and a rupee sign
+from: VM-TESTBK-S
+text: ₹1,23,456.78 debited from A/c XX1234 to GREEN MOTORS on 05-01-26. Ref 000000000112
+want: debit 123456.78 | account 1234 | party GREEN MOTORS | ref 000000000112
+
+# Transfer between two accounts shown in one message
+from: VM-TESTBK-S
+text: Your A/c XX1234 is debited with Rs.700.00 on 05-01-26 and A/c XX9999 credited (IMPS Ref no 000000000113).
+want: debit 700.00 | account 1234 | ref 000000000113

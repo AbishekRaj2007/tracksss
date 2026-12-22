@@ -22,4 +22,7 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    val testdata = rootProject.layout.projectDirectory.dir("testdata")
+    inputs.dir(testdata).withPathSensitivity(PathSensitivity.RELATIVE)
+    systemProperty("testdata", testdata.asFile.path)
 }

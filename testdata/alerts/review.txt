@@ -1,0 +1,29 @@
+# Foreign currency
+from: VM-TESTCD-S
+text: USD 20.00 spent on Credit Card XX3456 at CLOUD HOST on 05-Jan-26. Avl Lmt: INR 90,000.00
+want: review FOREIGN_CURRENCY
+
+# Two possible amounts
+from: VM-TESTBK-S
+text: Rs.500.00 debited from A/c XX1234 to CITY METRO and Rs.700.00 debited from A/c XX1234 to FRESH MART.
+want: review UNCLEAR_AMOUNT
+
+# Shop confirming your payment, which the bank also reports
+from: VM-MOBILE-S
+text: We have received your payment of Rs.299.00 for mobile number ending 0001. Thank you.
+want: review UNCLEAR_DIRECTION
+
+# Credited and debited in an unusual order
+from: VM-TESTBK-S
+text: A/c XX9999 credited and A/c XX1234 debited for Rs.700.00 on 05-01-26.
+want: review UNCLEAR_DIRECTION
+
+# Amount written in lakhs
+from: VM-TESTBK-S
+text: Rs.1.5 lakh debited from A/c XX1234 on 05-01-26.
+want: review UNCLEAR_AMOUNT
+
+# Zero amount
+from: VM-TESTBK-S
+text: Rs.0.00 debited from A/c XX1234 on 05-01-26.
+want: review UNCLEAR_AMOUNT

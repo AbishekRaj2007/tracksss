@@ -1,0 +1,83 @@
+package app.tracksss.ui.home
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.tracksss.R
+import app.tracksss.data.PersonBalance
+import app.tracksss.ingest.ScanProgress
+import app.tracksss.ui.loans.LoanTotals
+
+@Composable
+internal fun SmsAccessCard(blocked: Boolean, onAllowSms: () -> Unit, onOpenSettings: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.access_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(if (blocked) R.string.access_blocked else R.string.access_reason))
+            Button(onClick = if (blocked) onOpenSettings else onAllowSms) {
+                Text(stringResource(if (blocked) R.string.open_settings else R.string.allow_sms))
+            }
+        }
+    }
+}
+
+/** @param onDecline null when this is a problem to fix and not just a suggestion. */
+@Composable
+internal fun SetUpCard(title: Int, text: Int, onOpen: () -> Unit, onDecline: (() -> Unit)? = null) {
+    Card(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(text))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = onOpen) { Text(stringResource(R.string.apps_set_up)) }
+                if (onDecline != null) TextButton(onClick = onDecline) { Text(stringResource(R.string.not_now)) }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun ImportProgress(progress: ScanProgress) {
+    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.importing, progress.done, progress.total))
+        LinearProgressIndicator(
+            progress = { progress.done.toFloat() / progress.total },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+internal fun ReviewCard(count: Int, onClick: () -> Unit) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+        Text(
+            text = pluralStringResource(R.plurals.needs_review, count, count),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(16.dp)
+        )
+    }
+}
+
+/** Always shown, because it is also the way to add a cash loan. */
+@Composable
+internal fun LoansCard(people: List<PersonBalance>, onClick: () -> Unit) {
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.loans_title), style = MaterialTheme.typography.titleMedium)
+            LoanTotals(people)
+        }
+    }
+}

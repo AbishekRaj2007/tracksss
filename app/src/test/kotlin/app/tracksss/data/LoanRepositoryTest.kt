@@ -1,0 +1,178 @@
+package app.tracksss.data
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import app.tracksss.core.Money
+import app.tracksss.core.dedupe.AlertSource
+import app.tracksss.core.ledger.totalsOf
+import app.tracksss.core.parse.Direction
+import app.tracksss.core.parse.PaymentKind
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class LoanRepositoryTest {
+    private val db =
+        Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), TracksssDatabase::class.java).build()
+    private val payments = PaymentRepository(db)
+    private val loans = LoanRepository(db, payments.payments)
+    private var clock = 1_767_600_000_000L
+
+    @After
+    fun close() = db.close()
+
+    /** Receives an alert an hour after the previous one and returns its payment. */
+    private suspend fun receive(text: String): Long {
+        clock += 3_600_000
+        val body = "$text Ref ${clock / 1000}"
+        return payments.process(
+            listOf(IncomingAlert(AlertSource.SMS, "VM-TESTBK", body, clock, null, null)),
+            PaymentOrigin.AUTOMATIC
+        ).single()
+    }
+
+    private suspend fun paid(rupees: Int, name: String) = receive("Rs.$rupees debited from A/c XX1234 to $name.")
+
+    private suspend fun got(rupees: Int, name: String) = receive("Rs.$rupees credited to A/c XX1234 from $name.")
+
+    private suspend fun balances() = loans.people.first().associate { it.name to it.balance.paise / 100 }
+
+    private suspend fun questions() = loans.questions.first().map { it.item.id to it.person.name }
+
+    private suspend fun totals() = totalsOf(payments.payments.first().map { it.toLedgerItem() })
+
+    @Test
+    fun `lend 500, get 200 back, and 300 is owed with totals unchanged`() = runTest {
+        loans.record(paid(500, "RAVI KUMAR"), PaymentKind.LENT, "Ravi")
+        val back = got(200, "RAVI KUMAR")
+        assertEquals(listOf(back to "Ravi"), questions())
+        loans.record(back, PaymentKind.REPAYMENT, "Ravi")
+        assertEquals(mapOf("Ravi" to 300L), balances())
+        assertTrue(questions().isEmpty())
+        assertEquals(Money(0) to Money(0), totals().let { it.spent to it.received })
+    }
+
+    @Test
+    fun `borrowing and paying back works the same way`() = runTest {
+        loans.record(got(800, "ARUN"), PaymentKind.BORROWED, "Arun")
+        assertEquals(mapOf("Arun" to -800L), balances())
+        val back = paid(800, "ARUN")
+        assertEquals(listOf(back to "Arun"), questions())
+        loans.record(back, PaymentKind.REPAYMENT, "arun")
+        assertEquals(mapOf("Arun" to 0L), balances())
+    }
+
+    @Test
+    fun `nothing is recorded or asked for unrelated payments`() = runTest {
+        got(100, "RAVI KUMAR")
+        loans.record(paid(500, "RAVI KUMAR"), PaymentKind.LENT, "Ravi")
+        paid(50, "RAVI KUMAR")
+        got(70, "RAVINDRA")
+        got(500, "ACME")
+        assertTrue(questions().isEmpty())
+        assertEquals(mapOf("Ravi" to 500L), balances())
+    }
+
+    @Test
+    fun `a no is remembered`() = runTest {
+        loans.record(paid(500, "RAVI KUMAR"), PaymentKind.LENT, "Ravi")
+        loans.notARepayment(got(200, "RAVI KUMAR"))
+        assertTrue(questions().isEmpty())
+        assertEquals(mapOf("Ravi" to 500L), balances())
+    }
+
+    @Test
+    fun `a repayment from another name is remembered, but a shop paid for a friend is not`() = runTest {
+        loans.record(paid(900, "PIZZA PLACE"), PaymentKind.LENT, "Ravi")
+        got(100, "PIZZA PLACE")
+        assertTrue(questions().isEmpty())
+        loans.record(got(300, "R K TRADERS"), PaymentKind.REPAYMENT, "Ravi")
+        val again = got(300, "R K TRADERS")
+        assertEquals(listOf(again to "Ravi"), questions())
+    }
+
+    @Test
+    fun `does not choose between two people with the same first name`() = runTest {
+        loans.recordCash(Money(100), Direction.DEBIT, PaymentKind.LENT, "Ravi A", null, clock)
+        loans.recordCash(Money(100), Direction.DEBIT, PaymentKind.LENT, "Ravi B", null, clock)
+        got(100, "RAVI KUMAR")
+        assertTrue(questions().isEmpty())
+    }
+
+    @Test
+    fun `recording again replaces the earlier entry`() = runTest {
+        val payment = paid(500, "RAVI KUMAR")
+        loans.record(payment, PaymentKind.LENT, "Ravi")
+        loans.record(payment, PaymentKind.LENT, "Priya")
+        assertEquals(mapOf("Ravi" to 0L, "Priya" to 500L), balances())
+    }
+
+    @Test
+    fun `changing the kind or removing the payment undoes the loan`() = runTest {
+        val first = paid(500, "RAVI KUMAR")
+        loans.record(first, PaymentKind.LENT, "Ravi")
+        payments.setKind(first, PaymentKind.NORMAL)
+        assertEquals(mapOf("Ravi" to 0L), balances())
+        assertEquals(Money(50_000), totals().spent)
+        loans.record(first, PaymentKind.LENT, "Ravi")
+        payments.remove(first)
+        assertEquals(mapOf("Ravi" to 0L), balances())
+    }
+
+    @Test
+    fun `cash loans are kept out of spending`() = runTest {
+        loans.recordCash(Money(50_000), Direction.DEBIT, PaymentKind.LENT, "Ravi", 20_500, clock)
+        loans.recordCash(Money(20_000), Direction.CREDIT, PaymentKind.REPAYMENT, "Ravi", null, clock + 1)
+        assertEquals(mapOf("Ravi" to 300L), balances())
+        assertEquals(Money(0), totals().spent)
+        assertEquals(listOf(null, 20_500L), loans.entries.first().map { it.entry.dueOn })
+    }
+
+    @Test
+    fun `renaming to an existing person joins them`() = runTest {
+        loans.record(paid(500, "RAVI KUMAR"), PaymentKind.LENT, "Ravi")
+        loans.recordCash(Money(10_000), Direction.DEBIT, PaymentKind.LENT, "Rvai", null, clock)
+        val typo = loans.people.first().single { it.name == "Rvai" }
+        loans.renamePerson(typo.id, " ravi ")
+        assertEquals(mapOf("Ravi" to 600L), balances())
+    }
+
+    @Test
+    fun `reminders stop once the debt is settled`() = runTest {
+        val entry = loans.record(paid(500, "RAVI KUMAR"), PaymentKind.LENT, "Ravi", dueOn = 20_500)!!
+        assertEquals(Money(50_000), assertNotNull(loans.stillOwed(entry)).balance)
+        loans.record(got(500, "RAVI KUMAR"), PaymentKind.REPAYMENT, "Ravi")
+        assertNull(loans.stillOwed(entry))
+        assertNull(loans.stillOwed(999))
+    }
+
+    @Test
+    fun `a cash payment is never merged with a bank alert`() = runTest {
+        payments.addCash(Money(50_000), "", null, clock + 3_600_000)
+        paid(500, "CITY METRO")
+        assertEquals(2, payments.payments.first().size)
+    }
+
+    @Test
+    fun `merging duplicates keeps the loan`() = runTest {
+        val body = "Rs.500 debited from A/c XX1234 to RAVI KUMAR."
+        val ids = listOf(0L, 60_000L).map {
+            payments.process(
+                listOf(IncomingAlert(AlertSource.SMS, "VM-TESTBK", body, clock + it, null, clock + it)),
+                PaymentOrigin.AUTOMATIC
+            ).single()
+        }
+        loans.record(ids[1], PaymentKind.LENT, "Ravi")
+        payments.confirmSame(ids[1])
+        assertEquals(mapOf("Ravi" to 500L), balances())
+        assertEquals(PaymentKind.LENT, payments.payments.first().single().kind)
+    }
+}

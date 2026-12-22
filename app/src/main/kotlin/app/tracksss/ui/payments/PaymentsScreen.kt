@@ -1,0 +1,100 @@
+package app.tracksss.ui.payments
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.tracksss.R
+import app.tracksss.core.categorise.BuiltInCategory
+import app.tracksss.core.categorise.OwnCategory
+import app.tracksss.data.PaymentFilter
+import app.tracksss.data.PaymentItem
+import app.tracksss.data.monthOf
+import app.tracksss.ui.FilterMenu
+import app.tracksss.ui.ScreenFrame
+import app.tracksss.ui.categoryLabel
+import app.tracksss.ui.label
+
+@Composable
+fun PaymentsScreen(
+    payments: List<PaymentItem>,
+    ownCategories: List<OwnCategory>,
+    filter: PaymentFilter,
+    onFilter: (PaymentFilter) -> Unit,
+    onBack: () -> Unit,
+    onOpenPayment: (Long) -> Unit
+) {
+    val days = remember(payments, filter) { byDay(payments.filter { filter.matches(it) }) }
+    ScreenFrame(stringResource(R.string.all_payments), onBack) { padding ->
+        LazyColumn(modifier = Modifier.fillMaxSize().imePadding(), contentPadding = padding) {
+            item(key = "search") {
+                OutlinedTextField(
+                    value = filter.text,
+                    onValueChange = { onFilter(filter.copy(text = it)) },
+                    label = { Text(stringResource(R.string.search_hint)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                )
+            }
+            item(key = "filters") { Filters(payments, ownCategories, filter, onFilter) }
+            if (days.isEmpty()) {
+                item(key = "empty") { Text(stringResource(R.string.nothing_found), Modifier.padding(16.dp)) }
+            }
+            paymentsByDay(days, onOpenPayment)
+        }
+    }
+}
+
+@Composable
+private fun Filters(
+    payments: List<PaymentItem>,
+    ownCategories: List<OwnCategory>,
+    filter: PaymentFilter,
+    onFilter: (PaymentFilter) -> Unit
+) {
+    val months = remember(payments) { payments.map { monthOf(it.payment.occurredAt) }.distinct() }
+    val accounts = remember(payments) { payments.mapNotNull { it.payment.accountEnding }.distinct().sorted() }
+    Row(
+        modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        FilterMenu(
+            label = filter.month?.label(),
+            anyLabel = stringResource(R.string.any_month),
+            onClear = { onFilter(filter.copy(month = null)) },
+            options = months.map { it.label() to { onFilter(filter.copy(month = it)) } }
+        )
+        val categories = (BuiltInCategory.entries + ownCategories).map {
+            categoryLabel(it) to { onFilter(filter.copy(category = it, onlyUncategorised = false)) }
+        }
+        val uncategorised = categoryLabel(null) to { onFilter(filter.copy(category = null, onlyUncategorised = true)) }
+        FilterMenu(
+            label = if (filter.category != null || filter.onlyUncategorised) categoryLabel(filter.category) else null,
+            anyLabel = stringResource(R.string.any_category),
+            onClear = { onFilter(filter.copy(category = null, onlyUncategorised = false)) },
+            options = listOf(uncategorised) + categories
+        )
+        if (accounts.isNotEmpty()) {
+            FilterMenu(
+                label = filter.accountEnding?.let { stringResource(R.string.account_ending, it) },
+                anyLabel = stringResource(R.string.any_account),
+                onClear = { onFilter(filter.copy(accountEnding = null)) },
+                options = accounts.map {
+                    stringResource(R.string.account_ending, it) to { onFilter(filter.copy(accountEnding = it)) }
+                }
+            )
+        }
+    }
+}

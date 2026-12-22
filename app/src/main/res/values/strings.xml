@@ -6,6 +6,9 @@
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
 
+    <string name="tab_home">Home</string>
+    <string name="tab_people">People</string>
+
     <string name="access_title">Track payments automatically</string>
     <string name="access_reason">Tracksss reads your bank\'s SMS alerts to record payments for you. Messages stay on this phone, and the app has no internet access.</string>
     <string name="access_blocked">Android is blocking SMS access.\n\n1. Open settings below.\n2. If there is a ⋮ menu at the top right, tap it and choose Allow restricted settings.\n3. Tap Permissions, then SMS, then Allow.\n4. Come back here.</string>
@@ -45,12 +48,11 @@
     <string name="duplicate_different">Two payments</string>
 
     <string name="spent">Spent</string>
-    <string name="received">Received</string>
     <string name="previous_month">Previous month</string>
     <string name="next_month">Next month</string>
-    <string name="recent">Recent</string>
+    <string name="show_all_categories">Show all categories</string>
+    <string name="show_fewer">Show fewer</string>
     <string name="see_all">See all payments</string>
-    <string name="search">Search</string>
     <string name="search_hint">Name, amount or reference</string>
     <string name="all_payments">Payments</string>
     <string name="nothing_found">No payments match.</string>
@@ -112,8 +114,9 @@
     <string name="open">Open</string>
 
     <string name="loans_title">Lent &amp; Borrowed</string>
-    <string name="you_will_get">You will get %s</string>
-    <string name="you_owe">You owe %s</string>
+    <string name="you_will_get">You will get</string>
+    <string name="owes_you_label">Owes you</string>
+    <string name="you_owe">You owe</string>
     <string name="nobody_owes">Nobody owes anything.</string>
     <string name="owes_you">%1$s owes you %2$s</string>
     <string name="you_owe_person">You owe %1$s %2$s</string>
@@ -179,7 +182,6 @@
     <string name="apps_others">Other apps</string>
 
     <string name="trends_title">Trends</string>
-    <string name="trends_open">Compare months</string>
     <string name="trends_empty">Trends appear once there are payments.</string>
     <string name="trends_all">All spending</string>
     <string name="trends_categories">Categories</string>

@@ -5,14 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -35,7 +30,10 @@ import app.tracksss.data.AlertEntity
 import app.tracksss.data.PaymentItem
 import app.tracksss.data.PaymentOrigin
 import app.tracksss.data.isLoan
+import app.tracksss.ui.AmountHeader
 import app.tracksss.ui.ButtonText
+import app.tracksss.ui.FormColumn
+import app.tracksss.ui.Panel
 import app.tracksss.ui.ScreenFrame
 import app.tracksss.ui.categoryLabel
 import app.tracksss.ui.dateAndTime
@@ -75,17 +73,16 @@ fun PaymentDetailScreen(
     val names = people.joinToString { it.name }
 
     ScreenFrame(stringResource(R.string.payment), onBack) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+        FormColumn(padding) {
             if (item != null) {
                 Summary(item)
-                Card {
+                if (item.kind == PaymentKind.NORMAL && !item.paidByFriend) {
+                    Actions(item, onSplit, onLoan, onUndoSplit = {
+                        newKind = PaymentKind.NORMAL
+                        question = Question.UNDO_LOAN
+                    })
+                }
+                Panel {
                     Column(modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 8.dp, bottom = 8.dp)) {
                         Setting(R.string.name_label, item.title()) { question = Question.NAME }
                         if (item.isSpending) {
@@ -115,12 +112,6 @@ fun PaymentDetailScreen(
                         }
                     }
                 }
-            }
-            if (item?.kind == PaymentKind.NORMAL && !item.paidByFriend) {
-                Actions(item, onSplit, onLoan, onUndoSplit = {
-                    newKind = PaymentKind.NORMAL
-                    question = Question.UNDO_LOAN
-                })
             }
             alerts.forEach { alert ->
                 OriginalMessage(alert, onSeparate = { onSeparate(alert.id) }.takeIf { alerts.size > 1 })
@@ -220,27 +211,27 @@ private fun Actions(item: PaymentItem, onSplit: () -> Unit, onLoan: (PaymentKind
 @Composable
 private fun Summary(item: PaymentItem) {
     val payment = item.payment
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(payment.signedAmount(), style = MaterialTheme.typography.headlineLarge)
-        Text(dateAndTime(payment.occurredAt))
-        if (item.isSplit) {
-            Text(
-                stringResource(R.string.your_share, item.yourShare.rupees()),
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
-        if (item.paidByFriend) Text(stringResource(R.string.friend_paid_note))
-        if (payment.inCash) Text(stringResource(R.string.paid_in_cash))
-        payment.accountEnding?.let { Text(stringResource(R.string.account_ending, it)) }
-        payment.reference?.let { Text(stringResource(R.string.reference, it)) }
-    }
+    AmountHeader(
+        payment.signedAmount(),
+        item.title(),
+        dateAndTime(payment.occurredAt),
+        if (item.isSplit) stringResource(R.string.your_share, item.yourShare.rupees()) else null,
+        if (item.paidByFriend) stringResource(R.string.friend_paid_note) else null,
+        if (payment.inCash) stringResource(R.string.paid_in_cash) else null,
+        payment.accountEnding?.let { stringResource(R.string.account_ending, it) },
+        payment.reference?.let { stringResource(R.string.reference, it) }
+    )
 }
 
 @Composable
 private fun Setting(label: Int, value: String, button: Int = R.string.change, onChange: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(stringResource(label), style = MaterialTheme.typography.labelMedium)
+            Text(
+                stringResource(label),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Text(value, style = MaterialTheme.typography.bodyLarge)
         }
         TextButton(onClick = onChange) { ButtonText(button, stringResource(label)) }
@@ -249,11 +240,12 @@ private fun Setting(label: Int, value: String, button: Int = R.string.change, on
 
 @Composable
 private fun OriginalMessage(alert: AlertEntity, onSeparate: (() -> Unit)?) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Panel {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 text = stringResource(R.string.message_from, alert.senderName(), dateAndTime(alert.receivedAt)),
-                style = MaterialTheme.typography.labelMedium
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(alert.body)
             if (onSeparate != null) {

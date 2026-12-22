@@ -30,9 +30,12 @@ import androidx.compose.ui.unit.dp
 import app.tracksss.R
 import app.tracksss.backup.FileActions
 import app.tracksss.backup.FileStatus
+import app.tracksss.ui.Panel
 import app.tracksss.ui.ScreenFrame
+import app.tracksss.ui.SectionTitle
 import app.tracksss.ui.dateAndTime
-import app.tracksss.ui.payments.SectionTitle
+import app.tracksss.ui.panelPadding
+import app.tracksss.ui.panelRowColors
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -63,43 +66,51 @@ fun SettingsScreen(controls: SettingsControls, paymentCount: Int, onBack: () -> 
 
     ScreenFrame(stringResource(R.string.settings_title), onBack) { padding ->
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)) {
-            ListItem(
-                supportingContent = { Text(stringResource(R.string.apps_setting)) },
-                modifier = Modifier.clickable(onClick = onOpenApps)
-            ) { Text(stringResource(R.string.apps_title)) }
-            ListItem(
-                supportingContent = {
-                    Text(stringResource(if (canLock) R.string.lock_setting else R.string.lock_needs_pin))
-                },
-                trailingContent = { Switch(checked = lockOn, onCheckedChange = null, enabled = canLock) },
-                modifier = Modifier.toggleable(lockOn, enabled = canLock, role = Role.Switch) {
-                    controls.onToggleLock()
-                }
-            ) { Text(stringResource(R.string.lock_title)) }
+            Panel(Modifier.padding(panelPadding)) {
+                ListItem(
+                    supportingContent = { Text(stringResource(R.string.apps_setting)) },
+                    colors = panelRowColors(),
+                    modifier = Modifier.clickable(onClick = onOpenApps)
+                ) { Text(stringResource(R.string.apps_title)) }
+                ListItem(
+                    supportingContent = {
+                        Text(stringResource(if (canLock) R.string.lock_setting else R.string.lock_needs_pin))
+                    },
+                    trailingContent = { Switch(checked = lockOn, onCheckedChange = null, enabled = canLock) },
+                    colors = panelRowColors(),
+                    modifier = Modifier.toggleable(lockOn, enabled = canLock, role = Role.Switch) {
+                        controls.onToggleLock()
+                    }
+                ) { Text(stringResource(R.string.lock_title)) }
+            }
 
             SectionTitle(stringResource(R.string.backup_title))
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.backup_explanation))
-                Text(
-                    lastBackup?.let { stringResource(R.string.backup_last, dateAndTime(it)) }
-                        ?: stringResource(R.string.backup_none)
-                )
-                if (!isReady) LinearProgressIndicator(Modifier.fillMaxWidth())
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = controls.onBackUp, enabled = isReady) {
-                        Text(stringResource(R.string.backup_now))
-                    }
-                    OutlinedButton(onClick = controls.onRestore, enabled = isReady) {
-                        Text(stringResource(R.string.restore))
+            Panel(Modifier.padding(panelPadding)) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.backup_explanation))
+                    Text(
+                        lastBackup?.let { stringResource(R.string.backup_last, dateAndTime(it)) }
+                            ?: stringResource(R.string.backup_none)
+                    )
+                    if (!isReady) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = controls.onBackUp, enabled = isReady) {
+                            Text(stringResource(R.string.backup_now))
+                        }
+                        OutlinedButton(onClick = controls.onRestore, enabled = isReady) {
+                            Text(stringResource(R.string.restore))
+                        }
                     }
                 }
             }
 
             SectionTitle(stringResource(R.string.export_title))
-            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.export_explanation))
-                OutlinedButton(onClick = controls.onExport, enabled = isReady) {
-                    Text(stringResource(R.string.export_now))
+            Panel(Modifier.padding(panelPadding)) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.export_explanation))
+                    OutlinedButton(onClick = controls.onExport, enabled = isReady) {
+                        Text(stringResource(R.string.export_now))
+                    }
                 }
             }
         }

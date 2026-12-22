@@ -6,17 +6,13 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,7 +22,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.tracksss.R
 import app.tracksss.core.Money
@@ -35,8 +30,11 @@ import app.tracksss.core.parse.ReviewReason
 import app.tracksss.data.AlertEntity
 import app.tracksss.data.PaymentItem
 import app.tracksss.data.RepaymentQuestion
+import app.tracksss.ui.AmountField
+import app.tracksss.ui.Panel
 import app.tracksss.ui.ScreenFrame
 import app.tracksss.ui.dateAndTime
+import app.tracksss.ui.panelPadding
 import app.tracksss.ui.parseAmount
 import app.tracksss.ui.senderName
 import app.tracksss.ui.signedAmount
@@ -80,7 +78,7 @@ fun ReviewScreen(
 
 @Composable
 private fun ReviewCard(content: @Composable ColumnScope.() -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Panel(Modifier.padding(panelPadding)) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -154,14 +152,7 @@ private fun UnclearAlert(alert: AlertEntity, onResolve: (Money, Direction) -> Un
             style = MaterialTheme.typography.labelMedium
         )
         Text(alert.body)
-        OutlinedTextField(
-            value = text,
-            onValueChange = { text = it },
-            label = { Text(stringResource(R.string.amount_label)) },
-            isError = text.isNotBlank() && amount == null,
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-        )
+        AmountField(text, { text = it }, R.string.amount_label)
         Answers {
             Button(onClick = { amount?.let { onResolve(it, Direction.DEBIT) } }, enabled = amount != null) {
                 Text(stringResource(R.string.money_out))

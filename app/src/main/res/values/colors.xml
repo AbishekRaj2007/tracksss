@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launcher_background">#0B6E4F</color>
+    <!-- The same as the background in Theme.kt, so the app doesn't flash another colour while it starts. -->
+    <color name="window_background">#F5F7F5</color>
 </resources>

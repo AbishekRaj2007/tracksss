@@ -1,19 +1,12 @@
 package app.tracksss.ui.loans
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -26,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.tracksss.R
 import app.tracksss.core.Money
@@ -35,7 +27,11 @@ import app.tracksss.core.parse.Direction
 import app.tracksss.core.parse.PaymentKind
 import app.tracksss.data.PaymentItem
 import app.tracksss.data.PersonBalance
+import app.tracksss.ui.AmountField
+import app.tracksss.ui.AmountHeader
 import app.tracksss.ui.DayDialog
+import app.tracksss.ui.FormColumn
+import app.tracksss.ui.MainButton
 import app.tracksss.ui.ScreenFrame
 import app.tracksss.ui.dayName
 import app.tracksss.ui.kindLabel
@@ -88,28 +84,11 @@ fun LoanScreen(
     }
 
     ScreenFrame(stringResource(R.string.loans_title), onBack) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+        FormColumn(padding) {
             if (item != null) {
-                Text(item.payment.signedAmount(), style = MaterialTheme.typography.headlineLarge)
-                Text(item.title(), style = MaterialTheme.typography.titleMedium)
+                AmountHeader(item.payment.signedAmount(), item.title())
             } else {
-                OutlinedTextField(
-                    value = amountText,
-                    onValueChange = { amountText = it },
-                    label = { Text(stringResource(R.string.amount_label)) },
-                    isError = amountText.isNotBlank() && amount == null,
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                AmountField(amountText, { amountText = it }, R.string.amount_label)
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 choices.forEach { (choice, way) ->
@@ -149,13 +128,12 @@ fun LoanScreen(
                     TextButton(onClick = { dueOn = null }) { Text(stringResource(R.string.due_date_clear)) }
                 }
             }
-            Button(
-                onClick = {
-                    onSave(LoanDetails(amount, direction, kind, person, dueOn.takeIf { kind != PaymentKind.REPAYMENT }))
-                },
-                enabled = person.isNotBlank() && (item != null || amount != null),
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(stringResource(R.string.save)) }
+            MainButton(
+                stringResource(R.string.save),
+                enabled = person.isNotBlank() && (item != null || amount != null)
+            ) {
+                onSave(LoanDetails(amount, direction, kind, person, dueOn.takeIf { kind != PaymentKind.REPAYMENT }))
+            }
         }
     }
     if (pickDay) {

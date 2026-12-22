@@ -1,17 +1,10 @@
 package app.tracksss.ui.cash
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -27,14 +20,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.tracksss.R
 import app.tracksss.core.Money
 import app.tracksss.core.categorise.BuiltInCategory
 import app.tracksss.core.categorise.Category
 import app.tracksss.core.categorise.OwnCategory
+import app.tracksss.ui.AmountField
 import app.tracksss.ui.DayDialog
+import app.tracksss.ui.FormColumn
+import app.tracksss.ui.MainButton
 import app.tracksss.ui.ScreenFrame
 import app.tracksss.ui.categoryLabel
 import app.tracksss.ui.dayName
@@ -59,24 +54,8 @@ fun AddCashScreen(
     LaunchedEffect(Unit) { focus.requestFocus() }
 
     ScreenFrame(stringResource(R.string.add_cash_title), onBack) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            OutlinedTextField(
-                value = amountText,
-                onValueChange = { amountText = it },
-                label = { Text(stringResource(R.string.amount_label)) },
-                isError = amountText.isNotBlank() && amount == null,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth().focusRequester(focus)
-            )
+        FormColumn(padding) {
+            AmountField(amountText, { amountText = it }, R.string.amount_label, Modifier.focusRequester(focus))
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
@@ -97,11 +76,9 @@ fun AddCashScreen(
             OutlinedButton(onClick = { pickDay = true }) {
                 Text(stringResource(R.string.time_and_detail, stringResource(R.string.date_label), dayName(day)))
             }
-            Button(
-                onClick = { amount?.let { onSave(it, name, category, timeOn(day)) } },
-                enabled = amount != null,
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(stringResource(R.string.save)) }
+            MainButton(stringResource(R.string.save), enabled = amount != null) {
+                amount?.let { onSave(it, name, category, timeOn(day)) }
+            }
         }
     }
     if (pickDay) {

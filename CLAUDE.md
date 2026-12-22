@@ -18,7 +18,7 @@ payments, monthly totals by category and a Needs review screen. Each new payment
 Lent & Borrowed shows who owes whom, asks before recording a repayment, and reminds on due dates. A payment can be split
 equally or by custom amounts, and a bill a friend paid can be added. Payments are also read
 from the notifications of apps the user allows. Trends compares months, and Settings has backup, restore, CSV export and
-an app lock. All of it was checked
+an app lock. Home, Payments, People and Trends are tabs at the bottom. All of it was checked
 on an emulator with made-up messages only, and the signed release
 build is now on the owner's phone, where the first import looked right. M0 is done; the others stay open until their
 "Done when" checks pass there.
@@ -57,6 +57,8 @@ adb emu sms send VM-TESTBK "Rs.320.00 debited from A/c XX1234 to SWIGGY. Ref 000
 - `app/ingest/`: SMS receiver, inbox scan, notification listener. Passes alerts to `core`; no parsing here.
 - `app/notify/`: payment notifications, their buttons, and due-date reminders.
 - `app/ui/`: one package per screen. No money maths here.
+  `Theme.kt` has the colours and shapes, and `Components.kt` the shared pieces (`Panel`, `EntryRow`, `AmountHeader`,
+  `FormColumn`, the bottom tabs). Use these instead of styling a screen by itself.
 - `app/backup/`, `app/lock/`: backup file, restore, CSV export, and when the app locks.
 - `core/categorise`, `core/ledger`: known merchants, monthly totals, loan balances and split shares.
 - `app/schemas/`: every version of the database. Commit new files; never edit old ones.

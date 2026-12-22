@@ -218,6 +218,7 @@ phone's time zone.
 |---|---|---|
 | Language | Kotlin | Direct access to SMS, notifications and background work |
 | UI | Jetpack Compose, Material 3 | Standard for new Android apps |
+| Look | One green accent on neutral greys, rounded panels, four bottom tabs | The month's spending comes first; green only means "tap here" or "money for you" |
 | Database | Room (SQLite) | On-device, with tested migrations |
 | Background | WorkManager | Import and catch-up scans |
 | Settings | DataStore | Small preferences |

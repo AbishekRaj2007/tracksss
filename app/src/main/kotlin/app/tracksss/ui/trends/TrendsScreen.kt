@@ -52,11 +52,13 @@ import app.tracksss.core.ledger.totalsBefore
 import app.tracksss.data.PaymentItem
 import app.tracksss.ui.CategoryBar
 import app.tracksss.ui.FilterMenu
+import app.tracksss.ui.Panel
 import app.tracksss.ui.ScreenFrame
+import app.tracksss.ui.SectionTitle
 import app.tracksss.ui.categoryLabel
 import app.tracksss.ui.label
 import app.tracksss.ui.localTime
-import app.tracksss.ui.payments.SectionTitle
+import app.tracksss.ui.panelPadding
 import app.tracksss.ui.rupees
 import java.io.Serializable
 import java.time.LocalDateTime
@@ -69,7 +71,7 @@ private data class OneCategory(val category: Category?) : Serializable
 
 /** @param firstMonth the month to start on. */
 @Composable
-fun TrendsScreen(payments: List<PaymentItem>, firstMonth: YearMonth, onBack: () -> Unit) {
+fun TrendsScreen(payments: List<PaymentItem>, firstMonth: YearMonth, tabs: @Composable () -> Unit) {
     val now = remember(payments) { LocalDateTime.now() }
     val items = remember(payments) { payments.map { DatedItem(localTime(it.payment.occurredAt), it.toLedgerItem()) } }
     val months = remember(items) { monthlyTotals(items, YearMonth.from(now), MONTHS) }
@@ -80,7 +82,7 @@ fun TrendsScreen(payments: List<PaymentItem>, firstMonth: YearMonth, onBack: () 
 
     fun Totals.amount(): Money = only.let { if (it == null) spent else byCategory[it.category] ?: Money(0) }
 
-    ScreenFrame(stringResource(R.string.trends_title), onBack) { padding ->
+    ScreenFrame(stringResource(R.string.trends_title), tabs = tabs) { padding ->
         val shown = months.find { it.month == chosenMonth } ?: months.lastOrNull()
         if (shown == null) {
             Text(stringResource(R.string.trends_empty), Modifier.padding(padding).padding(16.dp))
@@ -95,14 +97,14 @@ fun TrendsScreen(payments: List<PaymentItem>, firstMonth: YearMonth, onBack: () 
         val largest = categories.maxOfOrNull { it.second.paise } ?: 0
         LazyColumn(modifier = Modifier.fillMaxSize(), state = listState, contentPadding = padding) {
             item(key = "top") {
-                Column {
+                Panel(Modifier.padding(panelPadding)) {
                     CategoryChoice(months.flatMap { it.totals.byCategory.keys }.distinct(), only) { only = it }
                     Column(
                         modifier = Modifier.padding(horizontal = 16.dp).semantics(mergeDescendants = true) {},
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(shown.month.label(), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(shown.totals.amount().rupees(), style = MaterialTheme.typography.headlineLarge)
+                        Text(shown.totals.amount().rupees(), style = MaterialTheme.typography.displaySmall)
                         if (before != null) {
                             Text(
                                 stringResource(
@@ -118,19 +120,23 @@ fun TrendsScreen(payments: List<PaymentItem>, firstMonth: YearMonth, onBack: () 
                 }
             }
             if (categories.isNotEmpty()) {
-                item(key = "categories") { SectionTitle(stringResource(R.string.trends_categories)) }
-            }
-            items(categories, key = { "category-${it.first}" }) { (category, amount) ->
-                CategoryBar(
-                    category = category,
-                    amount = amount,
-                    largest = Money(largest),
-                    note = before?.let { change(amount, it.byCategory[category] ?: Money(0)) },
-                    onClick = {
-                        only = OneCategory(category)
-                        scope.launch { listState.animateScrollToItem(0) }
+                item(key = "categories") {
+                    SectionTitle(stringResource(R.string.trends_categories))
+                    Panel(Modifier.padding(panelPadding)) {
+                        categories.forEach { (category, amount) ->
+                            CategoryBar(
+                                category = category,
+                                amount = amount,
+                                largest = Money(largest),
+                                note = before?.let { change(amount, it.byCategory[category] ?: Money(0)) },
+                                onClick = {
+                                    only = OneCategory(category)
+                                    scope.launch { listState.animateScrollToItem(0) }
+                                }
+                            )
+                        }
                     }
-                )
+                }
             }
         }
     }

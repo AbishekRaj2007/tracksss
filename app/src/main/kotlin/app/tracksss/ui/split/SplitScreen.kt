@@ -1,22 +1,16 @@
 package app.tracksss.ui.split
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +36,10 @@ import app.tracksss.core.ledger.customShares
 import app.tracksss.core.ledger.equalShares
 import app.tracksss.data.PaymentItem
 import app.tracksss.data.PersonBalance
+import app.tracksss.ui.AmountHeader
+import app.tracksss.ui.FormColumn
+import app.tracksss.ui.MainButton
+import app.tracksss.ui.Panel
 import app.tracksss.ui.ScreenFrame
 import app.tracksss.ui.parseAmount
 import app.tracksss.ui.rupees
@@ -83,22 +81,13 @@ fun SplitScreen(
     }
 
     ScreenFrame(stringResource(R.string.split), onBack) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(total.rupees(), style = MaterialTheme.typography.headlineLarge)
-            Text(item.title(), style = MaterialTheme.typography.titleMedium)
+        FormColumn(padding) {
+            AmountHeader(total.rupees(), item.title())
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(!custom, { custom = false }, { Text(stringResource(R.string.split_equal)) })
                 FilterChip(custom, { custom = true }, { Text(stringResource(R.string.split_custom)) })
             }
-            Column {
+            Panel {
                 val yours = shares?.yours ?: total.takeIf { names.isEmpty() }
                 PersonRow(
                     name = stringResource(R.string.you),
@@ -163,11 +152,9 @@ fun SplitScreen(
             if (current.isNotEmpty()) {
                 Text(stringResource(R.string.remove_changes_balance, current.joinToString { it.first }))
             }
-            Button(
-                onClick = { shares?.let { onSave(names.zip(it.others)) } },
-                enabled = shares != null,
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(stringResource(R.string.save)) }
+            MainButton(stringResource(R.string.save), enabled = shares != null) {
+                shares?.let { onSave(names.zip(it.others)) }
+            }
         }
     }
 }
@@ -175,7 +162,10 @@ fun SplitScreen(
 /** @param onChecked null when the person can't be left out. */
 @Composable
 private fun PersonRow(name: String, checked: Boolean, onChecked: ((Boolean) -> Unit)?, amount: @Composable () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp)
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier

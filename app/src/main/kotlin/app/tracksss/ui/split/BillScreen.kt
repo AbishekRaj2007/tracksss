@@ -1,18 +1,12 @@
 package app.tracksss.ui.split
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -35,7 +29,10 @@ import app.tracksss.core.categorise.Category
 import app.tracksss.core.categorise.OwnCategory
 import app.tracksss.core.ledger.equalShares
 import app.tracksss.data.PersonBalance
+import app.tracksss.ui.AmountField
 import app.tracksss.ui.DayDialog
+import app.tracksss.ui.FormColumn
+import app.tracksss.ui.MainButton
 import app.tracksss.ui.ScreenFrame
 import app.tracksss.ui.categoryLabel
 import app.tracksss.ui.dayName
@@ -71,28 +68,12 @@ fun BillScreen(
     val share = if (knowsShare) amount else amount?.let { equalShares(it, others = (count ?: 0) - 1)?.yours }
 
     ScreenFrame(stringResource(R.string.friend_paid), onBack) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(padding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+        FormColumn(padding) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(!knowsShare, { knowsShare = false }, { Text(stringResource(R.string.split_equal)) })
                 FilterChip(knowsShare, { knowsShare = true }, { Text(stringResource(R.string.bill_know_share)) })
             }
-            OutlinedTextField(
-                value = amountText,
-                onValueChange = { amountText = it },
-                label = { Text(stringResource(if (knowsShare) R.string.bill_share else R.string.bill_total)) },
-                isError = amountText.isNotBlank() && amount == null,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                modifier = Modifier.fillMaxWidth()
-            )
+            AmountField(amountText, { amountText = it }, if (knowsShare) R.string.bill_share else R.string.bill_total)
             if (!knowsShare) {
                 OutlinedTextField(
                     value = countText,
@@ -147,11 +128,9 @@ fun BillScreen(
             OutlinedButton(onClick = { pickDay = true }) {
                 Text(stringResource(R.string.time_and_detail, stringResource(R.string.date_label), dayName(day)))
             }
-            Button(
-                onClick = { share?.let { onSave(FriendBill(it, person, name, category, timeOn(day))) } },
-                enabled = share != null && person.isNotBlank(),
-                modifier = Modifier.fillMaxWidth()
-            ) { Text(stringResource(R.string.save)) }
+            MainButton(stringResource(R.string.save), enabled = share != null && person.isNotBlank()) {
+                share?.let { onSave(FriendBill(it, person, name, category, timeOn(day))) }
+            }
         }
     }
     if (pickDay) {

@@ -1,18 +1,6 @@
 package app.tracksss.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -23,9 +11,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import app.tracksss.R
 import app.tracksss.core.Money
 import app.tracksss.core.parse.Direction
 import app.tracksss.core.parse.PaymentKind
@@ -86,6 +71,14 @@ private enum class Screen {
     TRENDS
 }
 
+private val Tab.screen: Screen
+    get() = when (this) {
+        Tab.HOME -> Screen.HOME
+        Tab.PAYMENTS -> Screen.PAYMENTS
+        Tab.PEOPLE -> Screen.PEOPLE
+        Tab.TRENDS -> Screen.TRENDS
+    }
+
 /** @param scope runs changes to payments, so leaving a screen never cancels one halfway. */
 @Composable
 fun TracksssUi(
@@ -139,6 +132,14 @@ fun TracksssUi(
         screens = screens.dropLast(1)
     }
 
+    /** Back from any tab leads to Home. */
+    fun openTab(tab: Tab, newFilter: PaymentFilter = PaymentFilter()) {
+        filter = newFilter
+        val target = listOf(Screen.HOME, tab.screen).distinct()
+        (screens - target.toSet()).forEach(savedScreens::removeState)
+        screens = target
+    }
+
     fun openPayment(id: Long) {
         paymentId = id
         onPaymentSeen(id)
@@ -170,11 +171,6 @@ fun TracksssUi(
     fun openPerson(id: Long) {
         personId = id
         open(Screen.PERSON)
-    }
-
-    fun openPayments(newFilter: PaymentFilter) {
-        filter = newFilter
-        open(Screen.PAYMENTS)
     }
 
     fun change(action: suspend PaymentRepository.() -> Unit) {
@@ -218,6 +214,10 @@ fun TracksssUi(
     BackHandler(enabled = screens.size > 1, onBack = ::back)
     TracksssTheme {
         val screen = screens.last()
+        val tabs = @Composable {
+            Tab.entries.find { it.screen == screen }?.let { Tabs(it, onOpen = { tab -> openTab(tab) }) }
+            Unit
+        }
         savedScreens.SaveableStateProvider(screen) {
             when (screen) {
                 Screen.HOME -> HomeScreen(
@@ -234,10 +234,13 @@ fun TracksssUi(
                     onOpenReview = { open(Screen.REVIEW) },
                     onOpenPayment = ::openPayment,
                     onOpenCategory = {
-                        openPayments(PaymentFilter(month = month, category = it, onlyUncategorised = it == null))
+                        openTab(
+                            Tab.PAYMENTS,
+                            PaymentFilter(month = month, category = it, onlyUncategorised = it == null)
+                        )
                     },
-                    onSeeAll = { openPayments(PaymentFilter()) },
-                    onOpenPeople = { open(Screen.PEOPLE) },
+                    onSeeAll = { openTab(Tab.PAYMENTS) },
+                    onOpenPeople = { openTab(Tab.PEOPLE) },
                     onAddCash = { open(Screen.ADD_CASH) },
                     allowedApps = allowedApps,
                     canReadApps = canReadApps,
@@ -246,10 +249,10 @@ fun TracksssUi(
                     backupDue = backupReminder?.let { it < System.currentTimeMillis() } == true,
                     onSnoozeBackup = settings.onSnoozeBackup,
                     onOpenSettingsScreen = { open(Screen.SETTINGS) },
-                    onOpenTrends = { open(Screen.TRENDS) }
+                    tabs = tabs
                 )
 
-                Screen.TRENDS -> payments?.let { TrendsScreen(it, firstMonth = month, onBack = ::back) }
+                Screen.TRENDS -> payments?.let { TrendsScreen(it, firstMonth = month, tabs = tabs) }
 
                 Screen.SETTINGS -> SettingsScreen(
                     controls = settings,
@@ -272,8 +275,8 @@ fun TracksssUi(
                     ownCategories = ownCategories,
                     filter = filter,
                     onFilter = { filter = it },
-                    onBack = ::back,
-                    onOpenPayment = ::openPayment
+                    onOpenPayment = ::openPayment,
+                    tabs = tabs
                 )
 
                 Screen.DETAIL -> {
@@ -344,7 +347,7 @@ fun TracksssUi(
 
                 Screen.PEOPLE -> PeopleScreen(
                     people = people,
-                    onBack = ::back,
+                    tabs = tabs,
                     onOpen = ::openPerson,
                     onAddCashLoan = { openLoan(0, PaymentKind.LENT) },
                     onAddFriendBill = { open(Screen.BILL) }
@@ -396,40 +399,4 @@ fun TracksssUi(
             }
         }
     }
-}
-
-@Composable
-fun TracksssTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme(),
-        content = content
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun ScreenFrame(
-    title: String,
-    onBack: (() -> Unit)? = null,
-    actions: @Composable RowScope.() -> Unit = {},
-    floatingActionButton: @Composable () -> Unit = {},
-    content: @Composable (PaddingValues) -> Unit
-) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    if (onBack != null) {
-                        IconButton(onClick = onBack) {
-                            Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back))
-                        }
-                    }
-                },
-                actions = actions
-            )
-        },
-        floatingActionButton = floatingActionButton,
-        content = content
-    )
 }

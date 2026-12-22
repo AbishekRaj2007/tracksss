@@ -62,15 +62,20 @@ credited, spent, paid, received, withdrawn). Drop OTPs, offers, payment requests
 reminders, failed or declined payments, and balance-only messages.
 
 ### Parse
-- Bank-specific patterns run first, then a general pattern for unknown banks.
-- Output: amount, direction, time, account ending, merchant or person, reference number, confidence.
+- One general parser reads every bank's wording. Bank-specific patterns are added only if a real message needs one.
+- Output: amount, direction, kind, account ending, merchant or person, reference number.
+- The payment time is when the alert arrived, because dates inside alerts vary and often have no time.
 - If the amount or direction is unclear, the alert goes to **Needs review**. Never guess either one.
-- Bank patterns are data plus tests, so adding a bank doesn't change the engine.
+- Messages from a full phone number are ignored: they are from a person, or a scam posing as a bank.
+- Text shown by a messaging app counts only if it names an account or a long reference number, so what friends write is
+  never recorded.
 
 ### Merge duplicates
 1. Same reference number, amount and direction within 3 days: same payment, merge.
 2. No shared reference, but same amount and direction from **different sources** within 10 minutes:
-   merge, and keep the better merchant name.
+   merge, and keep the better merchant name. All SMS are one source, and each app is its own.
+   If the names clearly differ, merge only within 2 minutes, because a shop's legal name and brand can differ.
+   Later than that, keep both and ask, so that a second payment of the same amount is never lost.
 3. Two alerts with **different** reference numbers: always separate payments.
 4. Anything else that looks similar: keep both and ask "Is this the same payment?"
 
@@ -141,7 +146,7 @@ Arun      you owe    800    since 18 Dec
 | Add manually | Cash spending, cash loan, or a bill a friend paid |
 | Needs review | Unclear alerts and possible duplicates |
 | Trends | Compare months and categories |
-| Settings | Accounts, categories, alert sources, backup, app lock |
+| Settings | Payment apps, app lock, backup, restore and CSV export |
 
 ---
 
@@ -167,7 +172,10 @@ These decide whether the totals can be trusted. Each one needs tests.
 - **Card bills:** each card purchase was already counted, so counting the bill would double it.
 - **Cash:** a manual cash expense moves money out of that month's "Cash" amount into its own category.
   Total spending rises only when manual cash entries exceed that month's withdrawals.
-- **Uneven splits:** leftover paise go to your share. Shares must always add up to the total.
+- **Cash loans:** cash you lend or pay back also comes out of that month's "Cash" amount, because it wasn't spent.
+- **Uneven splits:** leftover paise go to your share, or to the first people if you aren't part of the split. Shares
+  must always add up to the total.
+- **Cash splits:** the whole amount comes out of "Cash", but only your share is spending.
 - **Net balance:** if Ravi owes 400 and you owe Ravi 150, show "Ravi owes 250" with details beneath.
 - **Part payments:** 200 returned on 500 leaves 300. Paying too much flips the balance.
 - **No assumptions:** a loan, split or repayment is recorded only after a tap.
@@ -185,20 +193,21 @@ phone's time zone.
 |---|---|
 | `account` | id, label, bank, last4, type (bank, card, wallet) |
 | `alert` | id, source, sender, body, receivedAt, contentHash (unique), status, transactionId? |
-| `transaction` | id, amountMinor, direction, kind, occurredAt, accountId?, merchantId?, categoryId?, paidByPersonId?, reference?, origin, note |
-| `merchant` | id, displayName, defaultCategoryId? |
-| `merchant_alias` | rawText (unique), merchantId |
-| `category` | id, name, icon, colour |
+| `transaction` | id, amountMinor, direction, kind, occurredAt, accountId?, merchantId?, categoryId?, reference?, origin, note |
+| `merchant` | merchantKey (one key for all spellings of a name), name?, category?, ownAccount |
+| `own_category` | name (ignoring capitals). Only the categories the user added; the built-in ones are a fixed list in code |
 | `person` | id, name |
-| `person_alias` | rawText (unique), personId |
-| `split_share` | id, transactionId, personId? (empty = you), amountMinor |
-| `ledger_entry` | id, personId, amountMinor (+ they owe you, − you owe them), type, transactionId?, occurredAt, dueDate?, note |
+| `person_alias` | merchantKey (unique), personId |
+| `ledger_entry` | id, personId, paymentId, amountPaise (+ they owe you, − you owe them), occurredAt, dueOn? (a cash loan is a payment too; its kind says lent, borrowed or repayment) |
 
 - `kind`: normal, lent, borrowed, repayment, refund, self-transfer, card-bill, atm.
 - `origin`: automatic, import, manual.
 - A person's balance is always the **sum of their ledger entries**. It is never stored separately, so
   it can't drift.
-- `paidByPersonId` is set when a friend paid the bill. No money left your account in that case.
+- A split has no table of its own. Each person's share is their ledger entry on the payment, and your share is the rest,
+  so the shares always add up to the total.
+- When a friend paid the bill, the payment holds only your share and its ledger entry is negative. No money left your
+  account in that case.
 
 ---
 
@@ -257,7 +266,9 @@ Everything that can make a total wrong lives in `core`, where it can be tested q
 - Android cloud backup is off, so the database isn't copied to a Google account.
 - Text from ignored messages, including OTPs, is never stored or logged.
 - Notification access reads only the apps chosen in Settings.
-- Backup is a file you save yourself. It contains financial data, and the app says so.
+- Backup is a file you save yourself. It isn't encrypted and contains bank messages, and the app says so.
+- The app lock uses Android's own fingerprint and PIN screen. It asks at every start and after more than a minute
+  away, and hides the app's contents in the list of recent apps.
 
 ---
 
@@ -269,71 +280,92 @@ Each milestone ends with something that can be run and checked. Finish its check
 - [x] Android SDK (already installed through Homebrew; platform 37.2 added; Android Studio isn't needed)
 - [x] Create the `core` and `app` modules, version catalog, lint and formatting
 - [x] Add the test that fails if the app requests internet access or allows Android backup
-- [ ] Turn on USB debugging on the phone
+- [x] Turn on USB debugging on the phone
 
 **Done when:** an empty app opens on the phone, and tests pass with one command.
 
-**Checked so far:** `./gradlew check` passes, and the app opens on an Android 16 emulator. Not yet run on the phone.
+**Checked so far:** `./gradlew check` passes, and the app opens on an Android 16 emulator and on the owner's phone
+(Android 16, signed release build, 2026-12-22). M0 is done.
 
 ### M1: Understanding alerts (`core`)
 - [ ] Collect 5 to 10 scrubbed real alerts per bank in `testdata/`
-- [ ] Filter, bank patterns and general parser
-- [ ] Tests for debit, credit, card, ATM, refund, failed payment, OTP, offer and payment request
+- [x] Filter and general parser
+- [x] Made-up samples and tests for debit, credit, card, ATM, refund, failed payment, OTP, offer and payment request
 
 **Done when:** every sample gives the expected result, and no OTP, offer or failed payment becomes a transaction.
 
+**Checked so far:** every made-up sample passes, and damaged or very long text doesn't crash or stall the parser.
+Not yet tried on real bank messages, so M1 stays open.
+
 ### M2: Automatic tracking
-- [ ] Database tables and migration tests
-- [ ] Permission setup, including the restricted settings steps
-- [ ] New SMS detection, old SMS import with progress, catch-up scans
-- [ ] Duplicate merging
-- [ ] Transactions list, detail and Needs review
+- [x] Database tables for payments and alerts. Version 1 of the schema is saved in `app/schemas`; migration tests
+      start with the first change to it, in M3
+- [x] Permission setup, including the restricted settings steps
+- [x] New SMS detection, old SMS import with progress, catch-up scans
+- [x] Duplicate merging, which can be undone
+- [x] Payments list, detail and Needs review
 
 **Done when:** old payments appear after setup, a new real payment appears without opening the app, and
 running the import twice adds nothing.
 
+**Checked so far:** all of this works on an Android 16 emulator with made-up messages, including a new SMS while
+the app is closed. On the phone, the owner says the import of real messages looks right. Still to see there: a new real
+payment appearing with the app closed. M2 stays open until then.
+
 ### M3: Categories and Home
-- [ ] Starting categories and a list of common merchants
-- [ ] Correcting a category updates that merchant's past and future payments
-- [ ] Mark self-transfers, card bill payments and refunds
-- [ ] Home summary, search and filters
+- [x] Starting categories and a list of common merchants
+- [x] Correcting a category updates that merchant's past and future payments
+- [x] Add, rename and delete your own categories (added after M7)
+- [x] Rename a merchant once, for all of its payments
+- [x] Mark self-transfers, card bill payments and refunds
+- [x] Home summary, search and filters
+- [x] Add cash spending by hand (the cash rule in section 4 needs it)
 
 **Done when:** Home totals match a hand count of one month's bank statement.
 
+**Checked so far:** totals match a hand count of made-up messages on an emulator, and updating from the M2 version
+kept its data. Not yet compared with a real statement, so M3 stays open.
+
 ### M4: Lent & Borrowed
-- [ ] People and remembered names
-- [ ] Mark a payment as Lent or Borrowed; add cash loans manually
-- [ ] Payment notification with Lent and OK
-- [ ] Repayment suggestions, part payments, optional due date with a reminder
-- [ ] Balance and Person screens
+- [x] People and remembered names
+- [x] Mark a payment as Lent or Borrowed; add cash loans manually
+- [x] Payment notification with Lent and OK
+- [x] Repayment suggestions, part payments, optional due date with a reminder
+- [x] Balance and Person screens
 
 **Done when:** lend 500, receive 200, and the app shows 300 owed with spending and income unchanged.
 
 ### M5: Split
-- [ ] Split screen with equal and custom shares
-- [ ] Split button on the notification and on every payment
-- [ ] Bills a friend paid
-- [ ] Edit and undo; frequent people listed first
+- [x] Split screen with equal and custom shares
+- [x] Split button on the notification and on every payment
+- [x] Bills a friend paid
+- [x] Edit and undo; frequent people listed first
 
 **Done when:** a 1,200 payment split three ways adds 400 to spending, two people each owe 400, and undo
 restores everything.
 
 ### M6: Notification detection
-- [ ] Notification access setup and a list of allowed apps
-- [ ] Patterns for the payment apps actually used
-- [ ] Duplicate tests using SMS and notification pairs, in both orders
+- [x] Notification access setup and a list of allowed apps
+- [ ] Patterns for the payment apps actually used (general patterns are built and tested on made-up text; each
+      app the owner uses still needs a real, scrubbed sample)
+- [x] Duplicate tests using SMS and notification pairs, in both orders
 
 **Done when:** a payment that triggers both alerts appears once, and one with no SMS still appears.
 
 ### M7: Finish
-- [ ] Trends screen
-- [ ] CSV export; full backup and restore
-- [ ] Optional fingerprint or PIN lock
-- [ ] Dark mode, large text and screen reader checks
-- [ ] Signed release build, with the signing key kept outside the repo and backed up
+- [x] Trends screen
+- [x] CSV export; full backup and restore; a reminder after 30 days without a backup
+- [x] Optional fingerprint or PIN lock
+- [x] Dark mode, large text and screen reader checks (labels were checked; listening with TalkBack on the phone is left)
+- [x] Signed release build, with the signing key kept outside the repo
+- [ ] Copy the signing key somewhere safe besides this computer (only the owner can do this)
 
 **Done when:** a backup restores correctly on a fresh install, and the app has run for a week of normal use
 with every missed or wrong payment fixed.
+
+**Checked so far:** on an emulator, a backup restored on a fresh install gave back every row unchanged, also in the
+signed release build, and reading the inbox again added only messages newer than the backup. The week of normal use
+hasn't started, so M7 stays open.
 
 ### Later ideas
 Budgets, subscription detection, bank statement import, encrypted backup, home screen widget.
@@ -381,9 +413,28 @@ Budgets, subscription detection, bank statement import, encrypted backup, home s
 | 2026-12-22 | Split button when a payment is detected, with people's names | Chosen by the owner |
 | 2026-12-22 | SMS first, then notifications | Approved with this plan |
 | 2026-12-22 | Kotlin and Compose, on-device only, installed directly | Approved with this plan |
+| 2026-12-22 | Categories are a fixed list; a merchant's category and name are applied when reading, not copied to each payment | Chosen by Claude during M3 |
+| 2026-12-22 | The user can add their own categories, such as Friend or Merchant | Chosen by the owner |
+| 2026-12-22 | Deleting a category keeps its payments, which go back to the automatic category or none | Chosen by Claude |
+| 2026-12-22 | Marking a name as "my own account" covers every payment with that name | Chosen by Claude during M3 |
+| 2026-12-22 | Tables are created in the milestone that first uses them; `transaction` is named `payment` in code | Chosen by Claude during M2 |
+| 2026-12-22 | One general parser instead of one per bank; alert arrival time is the payment time | Chosen by Claude during M1 |
+| 2026-12-22 | A backup is one JSON file with every table; restoring replaces everything, then reads the inbox again | Chosen by Claude during M7 |
+| 2026-12-22 | The lock uses Android's own confirmation screen, which needs no new library or permission | Chosen by Claude during M7 |
+| 2026-12-22 | The current month is compared with the same days of the month before | Chosen by Claude during M7 |
 | 2026-12-22 | Money rules for cash, card bills and refunds (section 4) | Approved with this plan |
 
 ---
 
 ## 12. Status
-M0 is built and passes its checks. Remaining: open it on the phone. Next: M1, which needs scrubbed sample alerts.
+M0 is done.
+M1's parser is built and passes on made-up alerts. Remaining: check it against scrubbed real ones.
+M2 is built and works on an emulator. The first import on the phone looks right to the owner. Remaining: a new real
+payment detected on the phone.
+M3 is built and works on an emulator. Remaining: compare a month with a real statement.
+M4 is built and its "Done when" check passes on an emulator. Remaining: try it on the phone.
+M5 is built and its "Done when" check passes on an emulator. Remaining: try it on the phone.
+M6 is built and its "Done when" check passes on an emulator with a stand-in app. Remaining: real notifications from the
+payment apps the owner uses.
+M7 is built and restoring a backup works on an emulator. Remaining: copy the signing key somewhere safe, then use the app
+for a week on the phone.

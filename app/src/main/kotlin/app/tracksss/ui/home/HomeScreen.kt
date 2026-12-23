@@ -80,6 +80,7 @@ fun HomeScreen(
     onSeeAll: () -> Unit,
     onOpenPeople: () -> Unit,
     onAddCash: () -> Unit,
+    onVoice: () -> Unit,
     allowedApps: Set<String>?,
     canReadApps: Boolean,
     onOpenApps: () -> Unit,
@@ -109,6 +110,9 @@ fun HomeScreen(
                 ),
                 title = { Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall) },
                 actions = {
+                    IconButton(onClick = onVoice) {
+                        Icon(painterResource(R.drawable.ic_mic), stringResource(R.string.voice_split))
+                    }
                     IconButton(onClick = onAddCash) {
                         Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_cash))
                     }

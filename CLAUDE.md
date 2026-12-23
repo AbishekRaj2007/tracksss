@@ -14,7 +14,8 @@ effort, spend the code effort.
 
 ## Current state
 M0 to M7 are built. The app imports old bank SMS, records new ones as they arrive, merges duplicates, and shows
-payments, monthly totals by category and a Needs review screen. Each new payment gives a notification with Split, Lent and OK.
+payments, monthly totals by category and a Needs review screen. Eligible debits offer Voice Split, Split and Lent.
+Voice Split uses on-device English recognition and requires confirmation before saving.
 Lent & Borrowed shows who owes whom, asks before recording a repayment, and reminds on due dates. A payment can be split
 equally or by custom amounts, and a bill a friend paid can be added. Payments are also read
 from the notifications of apps the user allows. Trends compares months, and Settings has backup, restore, CSV export and

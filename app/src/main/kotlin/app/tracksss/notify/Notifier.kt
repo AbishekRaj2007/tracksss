@@ -18,6 +18,7 @@ import app.tracksss.core.parse.PaymentKind
 import app.tracksss.data.PaymentItem
 import app.tracksss.data.PersonBalance
 import app.tracksss.data.RepaymentQuestion
+import app.tracksss.data.voiceEligible
 
 /** Shows a notification for each new payment, with the buttons that save opening the app. */
 class Notifier(private val context: Context) {
@@ -48,6 +49,10 @@ class Notifier(private val context: Context) {
         val builder = Notification.Builder(context, PAYMENTS)
             .setContentTitle(title)
             .setContentIntent(open(MainActivity.OPEN_PAYMENT, item.id))
+        val offerVoice = item.voiceEligible()
+        if (offerVoice) {
+            builder.addAction(action(R.string.voice_split, open(MainActivity.OPEN_VOICE, item.id), R.drawable.ic_mic))
+        }
         if (item.kind == PaymentKind.REPAYMENT) {
             builder.setContentText(text(R.string.repayment_saved))
         } else if (question != null) {
@@ -61,7 +66,7 @@ class Notifier(private val context: Context) {
             builder
                 .apply { if (isDebit) addAction(action(R.string.split, open(MainActivity.OPEN_SPLIT, item.id))) }
                 .addAction(action(loan, open(MainActivity.OPEN_LOAN, item.id)))
-                .addAction(action(R.string.ok, answer(NotificationReceiver.OK, item.id)))
+                .apply { if (!offerVoice) addAction(action(R.string.ok, answer(NotificationReceiver.OK, item.id))) }
         }
         show(PAYMENTS, item.id, builder)
     }
@@ -105,8 +110,8 @@ class Notifier(private val context: Context) {
     private fun isAllowed() = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    private fun action(label: Int, intent: PendingIntent) =
-        Notification.Action.Builder(Icon.createWithResource(context, R.drawable.ic_notification), text(label), intent)
+    private fun action(label: Int, intent: PendingIntent, icon: Int = R.drawable.ic_notification) =
+        Notification.Action.Builder(Icon.createWithResource(context, icon), text(label), intent)
             .build()
 
     private fun open(action: String, id: Long): PendingIntent = PendingIntent.getActivity(

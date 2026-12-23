@@ -1,0 +1,12 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="voice_split"
+        android:enabled="true"
+        android:icon="@drawable/ic_mic"
+        android:shortcutShortLabel="@string/voice_split">
+        <intent
+            android:action="app.tracksss.VOICE_SPLIT"
+            android:targetPackage="app.tracksss"
+            android:targetClass="app.tracksss.MainActivity" />
+    </shortcut>
+</shortcuts>

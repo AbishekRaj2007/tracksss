@@ -212,6 +212,27 @@ class LoanRepository(private val db: TracksssDatabase, payments: Flow<List<Payme
         record(paymentId, kind, personName, dueOn, settlesPaymentId)
     }
 
+    /** A voice preview must never overwrite a split or reclassify a payment changed while listening. */
+    suspend fun splitFromVoice(
+        preview: PaymentItem,
+        shares: List<Pair<String, Money>>,
+        expectedPeople: Map<String, Long>
+    ): Boolean = db.withTransaction {
+        val current = paymentDao.get(preview.id) ?: return@withTransaction false
+        if (current != preview.payment || !preview.voiceEligible() || paymentDao.hasDuplicate(current.id) ||
+            loans.countEntriesOf(current.id) != 0
+        ) {
+            return@withTransaction false
+        }
+        val merchant = merchantKey(current.counterparty)?.let { db.merchants().get(it) }
+        if (merchant?.ownAccount == true) return@withTransaction false
+        for ((name, _) in shares) {
+            val owner = loans.personNamed(name)?.id ?: identityKey(name)?.let { loans.alias(it)?.personId }
+            if (owner != expectedPeople[name]) return@withTransaction false
+        }
+        split(current.id, shares)
+    }
+
     /**
      * Records what each person owes for a payment, replacing anything recorded for it before. The rest is the user's
      * own share. Returns false when the shares don't fit the payment, and then nothing changes.

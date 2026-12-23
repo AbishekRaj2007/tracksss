@@ -17,7 +17,7 @@ only work done was a few taps on things an alert can't know (a split, a loan, a 
 - Detect debits and credits automatically from bank SMS, then from app notifications.
 - Load past transactions from old bank SMS on first launch.
 - Categorise spending automatically, and remember every correction.
-- Offer **Split**, **Lent** and **OK** on a notification as soon as a payment is detected.
+- Offer **Voice Split**, **Split** and **Lent** on eligible debit notifications.
 - Track what each person owes you and what you owe them, with part payments.
 - Keep totals honest: loans, repayments and transfers between own accounts are not spending.
 
@@ -51,7 +51,7 @@ step alone.
 ```
 SMS received ───┐
 Old SMS inbox ──┼─> Filter ─> Parse ─> Merge duplicates ─> Categorise ─> Save ─> Notify
-Notifications ──┘     │         │                                               [Split][Lent][OK]
+Notifications ──┘     │         │                                               [Voice Split][Split][Lent]
                       │         └─ not understood ─> "Needs review" list
                       └─ OTP, offer, reminder ─> ignored, text not stored
 ```
@@ -92,13 +92,24 @@ each time it opens and on a periodic background job. Processing the same SMS twi
 ### After a payment
 ```
 Paid 1,200 to Pizza Hut · Food
-[ Split ]   [ Lent ]   [ OK ]
+[ Voice Split ]   [ Split ]   [ Lent ]
 ```
 For money received from someone who owes you:
 ```
 Received 400 from Ravi. Is this a repayment?
 [ Yes ]   [ No ]
 ```
+
+### Voice Split
+Use the Home mic, an outgoing payment’s notification or the Voice Split app shortcut.
+On supported Galaxy phones assign the shortcut under Settings → Advanced features → Side button → Double press.
+A notification pins one payment. The shortcut looks for unsplit debits from the last 15 minutes,
+waits for delayed alerts and asks which payment to use when several match.
+
+Say “Split sixty equally with Mira and Ravi” or “Mira 25, Ravi 20, rest mine”.
+Check the payment and shares, then say “Confirm” or “Cancel”. You can also confirm by tapping.
+Voice input requires microphone access and Android 12 or later with on-device English recognition.
+Audio and transcripts are never stored by Tracksss. If speech is unavailable, type the same command.
 
 ### Home
 ```

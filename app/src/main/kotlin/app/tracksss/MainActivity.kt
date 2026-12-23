@@ -188,6 +188,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun requestIn(intent: Intent): OpenRequest? {
+        if (intent.action == OPEN_VOICE) {
+            return OpenRequest.Voice(intent.getLongExtra(Notifier.EXTRA_ID, 0).takeIf { it > 0 })
+        }
         val id = intent.getLongExtra(Notifier.EXTRA_ID, 0).takeIf { it > 0 } ?: return null
         return when (intent.action) {
             OPEN_PAYMENT -> OpenRequest.Payment(id)
@@ -238,6 +241,7 @@ class MainActivity : ComponentActivity() {
     private fun hasSmsAccess() = smsPermissions.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
 
     companion object {
+        const val OPEN_VOICE = "app.tracksss.VOICE_SPLIT"
         const val OPEN_PAYMENT = "app.tracksss.OPEN_PAYMENT"
         const val OPEN_LOAN = "app.tracksss.OPEN_LOAN"
         const val OPEN_SPLIT = "app.tracksss.OPEN_SPLIT"

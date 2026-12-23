@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,6 +46,7 @@ import app.tracksss.ui.settings.SettingsScreen
 import app.tracksss.ui.split.BillScreen
 import app.tracksss.ui.split.SplitScreen
 import app.tracksss.ui.trends.TrendsScreen
+import app.tracksss.ui.voice.VoiceSplitScreen
 import java.time.YearMonth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +64,8 @@ sealed interface OpenRequest {
 
     data class Loan(val paymentId: Long) : OpenRequest
 
+    data class Voice(val paymentId: Long?) : OpenRequest
+
     data class Split(val paymentId: Long) : OpenRequest
 
     data class Person(val id: Long) : OpenRequest
@@ -76,6 +80,7 @@ private enum class Screen {
     LOAN,
     PEOPLE,
     PERSON,
+    VOICE,
     SPLIT,
     BILL,
     APPS,
@@ -119,6 +124,8 @@ fun TracksssUi(
     // For the loan screen: the payment it is about, or 0 for a new cash loan.
     var loanPaymentId by rememberSaveable { mutableLongStateOf(0) }
     var loanKind by rememberSaveable { mutableStateOf(PaymentKind.LENT) }
+    var voiceSession by remember { mutableLongStateOf(0) }
+    var voiceId by rememberSaveable { mutableStateOf<Long?>(null) }
     var splitPaymentId by rememberSaveable { mutableLongStateOf(0) }
     var personId by rememberSaveable { mutableLongStateOf(0) }
     val savedScreens = rememberSaveableStateHolder()
@@ -239,6 +246,12 @@ fun TracksssUi(
 
             is OpenRequest.Person -> openPerson(target.id)
 
+            is OpenRequest.Voice -> {
+                voiceSession++
+                voiceId = target.paymentId
+                open(Screen.VOICE)
+            }
+
             is OpenRequest.Split -> openSplit(target.paymentId)
 
             is OpenRequest.Loan -> loaded.find { it.id == target.paymentId }?.let {
@@ -279,6 +292,10 @@ fun TracksssUi(
                     onSeeAll = { openTab(Tab.PAYMENTS) },
                     onOpenPeople = { openTab(Tab.PEOPLE) },
                     onAddCash = { open(Screen.ADD_CASH) },
+                    onVoice = {
+                        voiceId = null
+                        open(Screen.VOICE)
+                    },
                     allowedApps = allowedApps,
                     canReadApps = canReadApps,
                     onOpenApps = { open(Screen.APPS) },
@@ -418,6 +435,28 @@ fun TracksssUi(
                     onAddCashLoan = { openLoan(0, PaymentKind.LENT) },
                     onAddFriendBill = { open(Screen.BILL) }
                 )
+
+                Screen.VOICE -> key(voiceSession) {
+                    VoiceSplitScreen(
+                        target = voiceId,
+                        payments = payments.orEmpty(),
+                        people = people,
+                        aliases = aliases,
+                        onBack = ::back,
+                        onSettings = onOpenSettings,
+                        onManual = { id ->
+                            back()
+                            openSplit(id)
+                        },
+                        onSave = { item, allocation, owners ->
+                            loans.splitFromVoice(item, allocation.others, owners)
+                        },
+                        onSaved = { id ->
+                            back()
+                            openPayment(id)
+                        }
+                    )
+                }
 
                 Screen.SPLIT -> payments?.find { it.id == splitPaymentId }?.let { item ->
                     val current = sharesOf(item.id).map { it.name to it.amount }.takeIf { item.isSplit }.orEmpty()

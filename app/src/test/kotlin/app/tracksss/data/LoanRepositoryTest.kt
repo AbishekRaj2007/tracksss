@@ -275,4 +275,23 @@ class LoanRepositoryTest {
         val incoming = got(60, "MIRA RAO")
         assertEquals(listOf(incoming to "M"), questions())
     }
+
+    @Test
+    fun voicePreviewCannotOverwriteAnExistingSplitOrChangedPayment() = runTest {
+        val first = paid(60, "CAFE")
+        val next = paid(60, "STORE")
+        got(60, "FRIEND")
+        val items = payments.payments.first()
+        assertEquals(listOf(next), voicePayments(items, null, Money(6000), clock - 3600000).map { it.id })
+        assertTrue(voicePayments(items, null, Money(6000), clock).isEmpty())
+        assertTrue(voicePayments(items, first, Money(5000), clock).isEmpty())
+        val preview = voicePayments(items, first, null, clock).single()
+        val shares = listOf("Mira" to Money(2000), "Ravi" to Money(2000))
+        assertTrue(loans.splitFromVoice(preview, shares, emptyMap()))
+        assertTrue(!loans.splitFromVoice(preview, shares, emptyMap()))
+        val other = items.single { it.id == next }
+        payments.setKind(next, PaymentKind.SELF_TRANSFER)
+        assertTrue(!loans.splitFromVoice(other, shares, emptyMap()))
+        assertEquals(mapOf("Mira" to 20L, "Ravi" to 20L), balances())
+    }
 }

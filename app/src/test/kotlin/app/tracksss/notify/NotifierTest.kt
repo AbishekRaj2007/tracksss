@@ -45,11 +45,14 @@ class NotifierTest {
     private fun Notification.buttons() = actions.map { it.title.toString() }
 
     @Test
-    fun `a payment offers Split, Lent and OK`() {
+    fun `a debit offers voice and manual splitting and lending`() {
         notifier.paymentAdded(item(Direction.DEBIT, "Pizza Hut"), null)
         assertEquals("Paid ₹400 to Pizza Hut", shown.single().title())
-        assertEquals(listOf("Split", "Lent", "OK"), shown.single().buttons())
-        assertTrue(shown.single().actions.take(2).all { it.actionIntent.isActivity })
+        assertEquals(listOf("Voice Split", "Split", "Lent"), shown.single().buttons())
+        assertTrue(shown.single().actions.all { it.actionIntent.isActivity })
+        val intent = shadowOf(shown.single().actions.first().actionIntent).savedIntent
+        assertEquals("app.tracksss.VOICE_SPLIT", intent.action)
+        assertEquals(1L, intent.getLongExtra(Notifier.EXTRA_ID, 0))
     }
 
     @Test

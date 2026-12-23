@@ -332,3 +332,38 @@ private fun interpret(input: String, identities: Map<String, String>): SplitComm
     }
     return SplitCommand(total, names, true, names.map { pairs.getValue(it) }, pairs[ME])
 }
+
+private val shareEdit = Regex("""(?:actually[ ,]+)?(?:change|set|make) (.+?)(?:'s share)? to (.+)""")
+private val remainderEdit =
+    Regex(
+        """(.+?)(?:,? and)? (?:give the (?:rest|remaining|remainder) to|(?:the )?(?:rest|remaining|remainder) (?:to|for)) (.+)"""
+    )
+
+/** Preserve everyone else's share and assign the difference to the named recipient, or to the payer. */
+fun correctSplit(text: String, allocation: Allocation, identities: Map<String, String>): Allocation? {
+    val input = text.lowercase().trim().trimEnd('.', '!', '?').replace('’', '\'')
+    if (forbidden.containsMatchIn(input)) return null
+    val (name, instruction) = shareEdit.matchEntire(input)?.destructured ?: return null
+    val remainder = remainderEdit.matchEntire(instruction)?.destructured
+    val amount = Words(
+        (remainder?.component1() ?: instruction)
+            .replace(Regex("""₹|\brupees?\b"""), "").trim().split(Regex("""\s+"""))
+    )
+    val value = amount.amount()?.takeIf { it.paise >= 0 && amount.current.isEmpty() } ?: return null
+    val original = linkedMapOf(ME to allocation.yours).apply { putAll(allocation.others) }
+    fun resolve(label: String): String? {
+        if (label in self || label == "you") return ME
+        val canonical = identities.entries.find { it.key.equals(label, true) }?.value ?: label
+        return original.keys.find { it.equals(canonical, true) }
+    }
+    val edited = resolve(name) ?: return null
+    val recipient = if (remainder == null) ME else resolve(remainder.component2()) ?: return null
+    if (edited == recipient) return null
+    val adjusted = original.getValue(recipient) + original.getValue(edited) - value
+    original[edited] = value
+    original[recipient] = adjusted
+    if (original.getValue(ME).paise < 0 || original.any { (person, amount) -> person != ME && amount.paise <= 0 }) {
+        return null
+    }
+    return Allocation(original.remove(ME)!!, original.toList())
+}

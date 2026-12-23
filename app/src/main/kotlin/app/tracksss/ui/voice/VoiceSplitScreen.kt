@@ -37,6 +37,7 @@ import androidx.lifecycle.LifecycleOwner
 import app.tracksss.R
 import app.tracksss.core.Money
 import app.tracksss.core.voice.Allocation
+import app.tracksss.core.voice.correctSplit
 import app.tracksss.core.voice.isConfirmation
 import app.tracksss.core.voice.parseSplit
 import app.tracksss.data.PaymentItem
@@ -207,7 +208,15 @@ internal fun VoiceSplitScreen(
             isConfirmation(result.words) && preview != null &&
                 (preview.payment?.let { it in latest } ?: (target == null)) -> mode = Mode.SAVING
 
-            else -> message = R.string.voice_unconfirmed
+            else -> {
+                val revised = preview?.let { correctSplit(result.words, it.allocation, identities) }
+                if (preview != null && revised != null) {
+                    review = preview.copy(allocation = revised)
+                    message = R.string.voice_corrected
+                } else {
+                    message = R.string.voice_unconfirmed
+                }
+            }
         }
     }
 

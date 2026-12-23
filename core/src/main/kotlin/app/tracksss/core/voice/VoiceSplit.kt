@@ -105,7 +105,7 @@ private fun contextualSplit(tokens: List<String>, known: Map<String, String>): S
     return SplitContext.interpret(masked, names, amounts)
 }
 
-private class Words(private val tokens: List<String>) {
+internal class Words(private val tokens: List<String>) {
     var pos = 0
     val current get() = tokens.getOrNull(pos).orEmpty()
     fun take() = tokens[pos++]

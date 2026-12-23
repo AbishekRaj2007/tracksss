@@ -327,4 +327,29 @@
     <string name="group_invalid">Use a unique group name and select one to thirty people.</string>
     <string name="group_remove">Remove group</string>
     <string name="group_remove_confirm">Tap again to remove group</string>
+    <string name="voice_no_balances">No friends currently owe you money.</string>
+    <string name="voice_they_owe">%1$s owes you %2$s</string>
+    <string name="voice_you_owe">You owe %1$s %2$s</string>
+    <string name="voice_settled">%1$s is settled</string>
+    <string name="voice_total_owed">Total owed to you · %1$s</string>
+    <string name="voice_today">today</string>
+    <string name="voice_this_month">this month</string>
+    <string name="voice_last_month">last month</string>
+    <string name="voice_spent">You spent %1$s %2$s</string>
+    <string name="voice_cash_draft">Cash expense · %1$s</string>
+    <string name="voice_received_draft">Repayment received · %1$s from %2$s</string>
+    <string name="voice_paid_draft">Repayment paid · %1$s to %2$s</string>
+    <string name="voice_cash_method">Paid in cash</string>
+    <string name="voice_repay_unavailable">No matching repayment. Check the balance or use “in cash” for an actual cash repayment.</string>
+    <string name="voice_pick_repay">Choose the matching bank transaction.</string>
+    <string name="voice_save_entry">Confirm and save</string>
+    <string name="voice_entry_saved">Entry saved</string>
+    <string name="voice_confirm_entry">Say “Confirm” to save this entry</string>
+    <string name="voice_assistant_result">Assistant results</string>
+    <string name="voice_new_request">New request</string>
+    <string name="voice_assistant_examples">“Who owes me?”
+“How much did I spend on food this month?”
+“Record 150 cash spent on lunch”
+“Ravi returned 500 in cash”
+“Split 60 with Mira and Ravi”</string>
 </resources>

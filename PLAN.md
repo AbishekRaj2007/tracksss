@@ -129,6 +129,11 @@ Create and edit named groups in People, then say “Split 600 with Office Friend
 equal split. Group membership uses person IDs and is included in local backups.
 The trained weights are in `core/src/main/resources/split-context.tsv`. Regenerate them with
 `python3 scripts/train_split_context.py` using only synthetic phrases.
+The Home mic and side-button shortcut also answer balance and spending questions.
+Say “Who owes me?” or “How much did I spend on food last month?”.
+“Record 150 cash spent on lunch” prepares an expense for confirmation.
+Say “Mira returned 500 in cash” to prepare a cash repayment, or choose a matching
+bank transaction when the instruction leaves out cash. A preview never writes to the ledger.
 Audio and transcripts are never stored by Tracksss. If speech is unavailable, type the same command.
 
 ### Home

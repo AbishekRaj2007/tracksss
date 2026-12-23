@@ -377,4 +377,17 @@ class LoanRepositoryTest {
         loans.deleteGroup(group.id)
         assertTrue(loans.friendGroups.first().isEmpty())
     }
+
+    @Test
+    fun voiceCashRepaymentChecksDirectionAndCurrentBalance() = runTest {
+        val bill = paid(100, "CAFE")
+        loans.split(bill, listOf("Mira" to Money(4000)))
+        val person = loans.people.first().single()
+        assertTrue(!loans.repayInCash(person.id, Money(1000), received = false, at = clock))
+        assertTrue(!loans.repayInCash(person.id, Money(5000), received = true, at = clock))
+        assertTrue(loans.repayInCash(person.id, Money(2500), received = true, at = clock))
+        assertTrue(!loans.repayInCash(person.id, Money(2500), received = true, at = clock))
+        assertEquals(mapOf("Mira" to 15L), balances())
+        assertEquals(Money(0), totals().received)
+    }
 }

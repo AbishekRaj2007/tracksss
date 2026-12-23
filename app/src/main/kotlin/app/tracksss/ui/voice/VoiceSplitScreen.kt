@@ -40,14 +40,18 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import app.tracksss.R
 import app.tracksss.core.Money
+import app.tracksss.core.categorise.Category
 import app.tracksss.core.voice.Allocation
+import app.tracksss.core.voice.VoiceCommand
 import app.tracksss.core.voice.correctSplit
 import app.tracksss.core.voice.isConfirmation
 import app.tracksss.core.voice.parseSplitWithGroups
+import app.tracksss.core.voice.parseVoiceCommand
 import app.tracksss.data.FriendGroup
 import app.tracksss.data.PaymentItem
 import app.tracksss.data.PersonAliasEntity
 import app.tracksss.data.PersonBalance
+import app.tracksss.data.RepaymentQuestion
 import app.tracksss.data.voiceNames
 import app.tracksss.data.voicePayments
 import app.tracksss.ui.FormColumn
@@ -96,6 +100,9 @@ internal fun VoiceSplitScreen(
     onQueue: suspend (Money, Allocation, Map<String, Long>, Long) -> Boolean,
     onSaved: (Long?) -> Unit,
     groups: List<FriendGroup> = emptyList(),
+    categories: Map<String, Category> = emptyMap(),
+    repayments: List<RepaymentQuestion> = emptyList(),
+    saveAssistant: suspend (AssistantAction) -> Boolean = { false },
     rememberName: suspend (String, PersonBalance) -> Boolean = { _, _ -> false },
     listen: (suspend (Context, () -> Unit, (String) -> Unit) -> Heard)? = null
 ) {
@@ -121,11 +128,17 @@ internal fun VoiceSplitScreen(
     var mode by remember { mutableStateOf(Mode.IDLE) }
     var ready by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<Int?>(null) }
+    var action by remember { mutableStateOf<AssistantAction?>(null) }
     var review by remember { mutableStateOf<Preview?>(null) }
     var resumed by remember { mutableStateOf(lifecycle.currentState == Lifecycle.State.RESUMED) }
     var start by remember { mutableStateOf(true) }
+    val assistant = remember(submitted, identities, categories, target) {
+        if (target == null) parseVoiceCommand(submitted, identities, categories.keys.toList()) else null
+    }
     val command =
-        remember(submitted, identities, groupNames) { parseSplitWithGroups(submitted, identities, groupNames) }
+        remember(submitted, identities, groupNames, assistant) {
+            if (assistant == null) parseSplitWithGroups(submitted, identities, groupNames) else null
+        }
     val choices = remember(payments, target, command) { voicePayments(payments, target, command?.statedTotal, opened) }
     val payment = choices.find { it.id == selected } ?: choices.singleOrNull().takeIf { selected == null }
     val latest by rememberUpdatedState(choices)
@@ -133,6 +146,7 @@ internal fun VoiceSplitScreen(
     fun submit(text: String) {
         mode = Mode.IDLE
         review = null
+        action = null
         message = null
         transcript = text
         submitted = text
@@ -142,7 +156,7 @@ internal fun VoiceSplitScreen(
         partial = ""
         ready = false
         message = null
-        mode = if (review == null) Mode.COMMAND else Mode.CONFIRM
+        mode = if (review == null && action == null) Mode.COMMAND else Mode.CONFIRM
     }
 
     val consent = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -166,6 +180,26 @@ internal fun VoiceSplitScreen(
         }
     }
 
+    LaunchedEffect(assistant, people) {
+        if (action != null || mode != Mode.IDLE) return@LaunchedEffect
+        action = when (val request = assistant) {
+            is VoiceCommand.CashExpense -> AssistantAction(request)
+
+            is VoiceCommand.Repayment -> {
+                val person = people.find { it.name == request.person }
+                val balance = person?.balance?.paise ?: 0L
+                val due = if (request.received) balance else -balance
+                if (request.cash && person != null && request.amount.paise in 1..due) {
+                    AssistantAction(request, person.id)
+                } else {
+                    null
+                }
+            }
+
+            else -> null
+        }
+    }
+
     // Freeze the spoken total and shares. A pending confirmation may only match the exact total.
     val total = command?.statedTotal ?: payment?.payment?.amount
     LaunchedEffect(command, payment, submitted, resumed, people, selected) {
@@ -182,8 +216,15 @@ internal fun VoiceSplitScreen(
 
     val activeMode = mode
     val preview = review
-    LaunchedEffect(activeMode, preview) {
+    LaunchedEffect(activeMode, preview, action) {
         if (activeMode != mode) return@LaunchedEffect
+        if (activeMode == Mode.SAVING && action != null) {
+            val draft = checkNotNull(action)
+            val saved = saveAssistant(draft)
+            submit("")
+            message = if (saved) R.string.voice_entry_saved else R.string.check_changed
+            return@LaunchedEffect
+        }
         if (activeMode == Mode.SAVING && preview != null) {
             val saved = if (preview.payment != null) {
                 onSave(preview.payment, preview.allocation, preview.people)
@@ -225,6 +266,8 @@ internal fun VoiceSplitScreen(
 
             !confirming -> submit(result.words)
 
+            isConfirmation(result.words) && action != null -> mode = Mode.SAVING
+
             isConfirmation(result.words) && preview != null &&
                 (preview.payment?.let { it in latest } ?: (target == null)) -> mode = Mode.SAVING
 
@@ -244,9 +287,11 @@ internal fun VoiceSplitScreen(
     val status = when {
         mode == Mode.SAVING -> R.string.voice_saving
         listening && !ready -> R.string.voice_starting
+        mode == Mode.CONFIRM && action != null -> R.string.voice_confirm_entry
         mode == Mode.CONFIRM -> R.string.voice_say_confirm
         mode == Mode.COMMAND -> R.string.voice_listening
         message != null -> message!!
+        assistant != null -> R.string.voice_assistant_result
         preview != null -> R.string.voice_review
         submitted.isNotEmpty() && command == null -> R.string.voice_invalid
         target != null && choices.isEmpty() -> R.string.voice_mismatch
@@ -329,7 +374,7 @@ internal fun VoiceSplitScreen(
                     }
                     if (preview != null && preview.payment == null && target == null) {
                         Text(stringResource(R.string.voice_pending_hint), textAlign = TextAlign.Center)
-                    } else if (liveShares == null) {
+                    } else if (liveShares == null && assistant == null) {
                         (preview?.payment ?: payment)?.let { item ->
                             Text(item.title(), style = MaterialTheme.typography.titleMedium)
                             Text(dateAndTime(item.payment.occurredAt), style = MaterialTheme.typography.bodyMedium)
@@ -337,7 +382,25 @@ internal fun VoiceSplitScreen(
                     }
                 }
             }
-            if (preview != null) {
+            if (assistant != null) {
+                AssistantResult(
+                    assistant, action, people, payments, categories, repayments, mode == Mode.SAVING,
+                    onBank = { action = it },
+                    onConfirm = { mode = Mode.SAVING }
+                )
+                Text(transcript, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                LinkButton(onClick = {
+                    val spoken = transcript
+                    submit("")
+                    transcript = spoken
+                }, enabled = mode != Mode.SAVING) { Text(stringResource(R.string.voice_edit)) }
+                LinkButton(onClick = {
+                    submit("")
+                    start = true
+                }, enabled = mode != Mode.SAVING) {
+                    Text(stringResource(R.string.voice_new_request))
+                }
+            } else if (preview != null) {
                 SharesPanel(preview.allocation)
                 Text(transcript, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val newNames = preview.allocation.others.map { it.first }.filterNot { it in preview.people }
@@ -396,7 +459,18 @@ internal fun VoiceSplitScreen(
                 } else if (payment == null && choices.isNotEmpty()) {
                     PaymentChoices(choices) { selected = it.id }
                 }
-                Text(stringResource(R.string.voice_examples), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    stringResource(
+                        if (target ==
+                            null
+                        ) {
+                            R.string.voice_assistant_examples
+                        } else {
+                            R.string.voice_examples
+                        }
+                    ),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 LedgerField(
                     transcript,
                     {

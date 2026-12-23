@@ -278,6 +278,15 @@ class LoanRepository(private val db: TracksssDatabase, payments: Flow<List<Payme
         )
     }
 
+    suspend fun repayInCash(personId: Long, amount: Money, received: Boolean, at: Long): Boolean = db.withTransaction {
+        val person = loans.person(personId) ?: return@withTransaction false
+        val balance = balance(person, loans.entriesFor(personId)).balance.paise
+        val due = if (received) balance else -balance
+        if (amount.paise !in 1..due) return@withTransaction false
+        val direction = if (received) Direction.CREDIT else Direction.DEBIT
+        recordCash(amount, direction, PaymentKind.REPAYMENT, person.name, null, at) != null
+    }
+
     /** A loan or repayment in cash, which no alert reports. */
     suspend fun recordCash(
         amount: Money,

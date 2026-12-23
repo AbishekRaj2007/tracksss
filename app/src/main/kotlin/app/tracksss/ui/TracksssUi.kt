@@ -16,8 +16,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import app.tracksss.R
 import app.tracksss.core.Money
+import app.tracksss.core.categorise.BuiltInCategory
 import app.tracksss.core.parse.Direction
 import app.tracksss.core.parse.PaymentKind
+import app.tracksss.core.voice.VoiceCommand
 import app.tracksss.data.LoanRepository
 import app.tracksss.data.PaymentFilter
 import app.tracksss.data.PaymentRepository
@@ -463,12 +465,36 @@ fun TracksssUi(
                 )
 
                 Screen.VOICE -> key(voiceSession) {
+                    val categoryNames = (BuiltInCategory.entries + ownCategories).associateBy { categoryLabel(it) }
                     VoiceSplitScreen(
                         target = voiceId,
                         payments = payments.orEmpty(),
                         people = people,
                         aliases = aliases,
                         groups = groups,
+                        categories = categoryNames,
+                        repayments = questions,
+                        saveAssistant = { draft ->
+                            val now = System.currentTimeMillis()
+                            when (val command = draft.command) {
+                                is VoiceCommand.CashExpense -> {
+                                    repository.addCash(command.amount, command.description, category = null, at = now)
+                                    true
+                                }
+
+                                is VoiceCommand.Repayment -> {
+                                    val owner = checkNotNull(draft.personId)
+                                    val bank = draft.bankId
+                                    if (bank != null) {
+                                        loans.confirm(bank, owner)
+                                    } else {
+                                        loans.repayInCash(owner, command.amount, command.received, now)
+                                    }
+                                }
+
+                                else -> false
+                            }
+                        },
                         onBack = ::back,
                         onSettings = onOpenSettings,
                         onManual = { id ->

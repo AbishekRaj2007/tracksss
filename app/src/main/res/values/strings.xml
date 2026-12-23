@@ -352,4 +352,21 @@
 “Record 150 cash spent on lunch”
 “Ravi returned 500 in cash”
 “Split 60 with Mira and Ravi”</string>
+    <string name="monthly_settlements">Monthly settlements</string>
+    <string name="settlements_current">Balances so far this month, including amounts carried forward.</string>
+    <string name="settlements_closed">Balances at the end of this month, including amounts carried forward.</string>
+    <string name="settlements_empty">No balances or activity for this month.</string>
+    <string name="settlements_owed_to_you">Owes you</string>
+    <string name="settlements_you_owe">You owe</string>
+    <string name="settlements_opening">Opening balance · %1$s</string>
+    <string name="settlements_share">Share on WhatsApp</string>
+    <string name="settlements_preview">Preview statement</string>
+    <string name="settlements_open_whatsapp">Open WhatsApp</string>
+    <string name="settlements_whatsapp_missing">WhatsApp is unavailable on this phone.</string>
+    <string name="settlements_you_owe_me_text">You owe me %1$s</string>
+    <string name="settlements_i_owe_you_text">I owe you %1$s</string>
+    <string name="settlements_settled">Settled</string>
+    <string name="settlements_owes_you_amount">Owes you %1$s</string>
+    <string name="settlements_you_owe_amount">You owe %1$s</string>
+    <string name="settlements_message">Hi %1$s, here’s our Tracksss statement for %2$s.\n\nOpening balance · %3$s\nClosing balance · %4$s</string>
 </resources>

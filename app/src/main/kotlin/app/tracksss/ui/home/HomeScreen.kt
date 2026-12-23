@@ -200,7 +200,7 @@ fun HomeScreen(
 }
 
 @Composable
-private fun MonthPicker(month: YearMonth, first: YearMonth?, onMonth: (YearMonth) -> Unit) {
+internal fun MonthPicker(month: YearMonth, first: YearMonth?, onMonth: (YearMonth) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { onMonth(month.minusMonths(1)) }, enabled = first != null && month > first) {
             Icon(painterResource(R.drawable.ic_previous), stringResource(R.string.previous_month))

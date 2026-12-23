@@ -39,6 +39,7 @@ import app.tracksss.ui.loans.FriendGroupsScreen
 import app.tracksss.ui.loans.Identities
 import app.tracksss.ui.loans.LoanDetails
 import app.tracksss.ui.loans.LoanScreen
+import app.tracksss.ui.loans.MonthlySettlementsScreen
 import app.tracksss.ui.loans.PeopleScreen
 import app.tracksss.ui.loans.PersonScreen
 import app.tracksss.ui.payments.PaymentsScreen
@@ -85,6 +86,7 @@ private enum class Screen {
     PEOPLE,
     PERSON,
     GROUPS,
+    SETTLEMENTS,
     VOICE,
     SPLIT,
     BILL,
@@ -453,8 +455,11 @@ fun TracksssUi(
                     onOpen = ::openPerson,
                     onAddCashLoan = { openLoan(0, PaymentKind.LENT) },
                     onAddFriendBill = { open(Screen.BILL) },
-                    onGroups = { open(Screen.GROUPS) }
+                    onGroups = { open(Screen.GROUPS) },
+                    onSettlements = { open(Screen.SETTLEMENTS) }
                 )
+
+                Screen.SETTLEMENTS -> MonthlySettlementsScreen(people, loanEntries, onBack = ::back)
 
                 Screen.GROUPS -> FriendGroupsScreen(
                     groups = groups,

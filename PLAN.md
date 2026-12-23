@@ -100,6 +100,13 @@ Received 400 from Ravi. Is this a repayment?
 [ Yes ]   [ No ]
 ```
 
+### Monthly settlements
+
+Open People → Monthly settlements to review the net amount owed in either direction.
+The opening balance carries forward earlier entries. The closing balance includes
+the selected month’s splits, loans and repayments. The per-person WhatsApp preview
+shows only that friend’s opening and closing balances. Tracksss calculates offline.
+
 ### Voice Split
 Use the Home mic, an outgoing payment’s notification or the Voice Split app shortcut.
 For Galaxy phones whose side button picker only lists apps, install the optional

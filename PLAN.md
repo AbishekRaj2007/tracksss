@@ -102,7 +102,10 @@ Received 400 from Ravi. Is this a repayment?
 
 ### Voice Split
 Use the Home mic, an outgoing payment’s notification or the Voice Split app shortcut.
-On supported Galaxy phones assign the shortcut under Settings → Advanced features → Side button → Double press.
+For Galaxy phones whose side button picker only lists apps, install the optional
+`:voice-launcher:assembleRelease` APK alongside Tracksss. Select Voice Split under
+Settings → Advanced features → Side button → Double press → Apps. This launcher has no
+permissions and opens the same protected screen as the Home mic.
 A notification pins one payment. The shortcut looks for unsplit debits from the last 15 minutes,
 waits for delayed alerts and asks which payment to use when several match.
 

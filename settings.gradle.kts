@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "tracksss"
-include(":core", ":app")
+include(":core", ":app", ":voice-launcher")

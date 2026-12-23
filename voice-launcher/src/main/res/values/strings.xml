@@ -1,0 +1,4 @@
+<resources>
+    <string name="voice_split">Voice Split</string>
+    <string name="missing">Install Tracksss to use Voice Split.</string>
+</resources>

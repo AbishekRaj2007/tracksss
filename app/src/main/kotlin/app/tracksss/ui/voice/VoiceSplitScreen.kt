@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,6 +62,7 @@ import app.tracksss.ui.rupees
 import app.tracksss.ui.title
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private enum class Mode { COMMAND, IDLE, CONFIRM, SAVING }
@@ -89,8 +94,13 @@ internal fun VoiceSplitScreen(
     onSave: suspend (PaymentItem, Allocation, Map<String, Long>) -> Boolean,
     onQueue: suspend (Money, Allocation, Map<String, Long>, Long) -> Boolean,
     onSaved: (Long?) -> Unit,
+    rememberName: suspend (String, PersonBalance) -> Boolean = { _, _ -> false },
     listen: (suspend (Context, () -> Unit, (String) -> Unit) -> Heard)? = null
 ) {
+    val learningScope = rememberCoroutineScope()
+    var learning by remember { mutableStateOf<String?>(null) }
+    var learningBusy by remember { mutableStateOf(false) }
+    var learningFailed by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val lifecycle = (LocalActivity.current as LifecycleOwner).lifecycle
     val opened = remember { System.currentTimeMillis() }
@@ -239,6 +249,44 @@ internal fun VoiceSplitScreen(
     val interim = remember(partial, identities) { parseSplit(partial, identities) }
     val interimTotal = interim?.statedTotal
     val liveShares = if (mode == Mode.COMMAND && interimTotal != null) interim.allocate(interimTotal) else null
+    val nameToLearn = learning
+    if (nameToLearn != null && preview != null) {
+        AlertDialog(
+            onDismissRequest = { if (!learningBusy) learning = null },
+            title = { Text(stringResource(R.string.voice_learn_title, nameToLearn)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.voice_learn_hint))
+                    if (learningFailed) Text(stringResource(R.string.check_changed))
+                    for (person in people.filter { owner ->
+                        preview.allocation.others.none { it.first == owner.name }
+                    }) {
+                        LinkButton(onClick = {
+                            learningBusy = true
+                            learningScope.launch {
+                                if (rememberName(nameToLearn, person)) {
+                                    val shares = preview.allocation.others.map { (name, share) ->
+                                        (if (name == nameToLearn) person.name else name) to share
+                                    }
+                                    review = preview.copy(allocation = preview.allocation.copy(others = shares))
+                                    learning = null
+                                    message = R.string.voice_corrected
+                                } else {
+                                    learningFailed = true
+                                }
+                                learningBusy = false
+                            }
+                        }, enabled = !learningBusy) { Text(person.name) }
+                    }
+                }
+            },
+            confirmButton = {
+                LinkButton(onClick = { learning = null }, enabled = !learningBusy) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
     ScreenFrame(stringResource(R.string.voice_split), onBack) { padding ->
         FormColumn(padding) {
             SummaryPanel {
@@ -288,6 +336,17 @@ internal fun VoiceSplitScreen(
                         stringResource(R.string.voice_new_people, newNames.joinToString(", ")),
                         color = MaterialTheme.colorScheme.primary
                     )
+                }
+                for (name in newNames) {
+                    if (people.any { owner -> preview.allocation.others.none { it.first == owner.name } }) {
+                        LinkButton(onClick = {
+                            mode = Mode.IDLE
+                            learningFailed = false
+                            learning = name
+                        }, enabled = mode != Mode.SAVING) {
+                            Text(stringResource(R.string.voice_learn_action, name))
+                        }
+                    }
                 }
                 if (preview.payment == null && target != null) {
                     Text(stringResource(R.string.voice_mismatch), color = MaterialTheme.colorScheme.error)

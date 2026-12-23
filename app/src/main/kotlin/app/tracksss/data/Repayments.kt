@@ -13,7 +13,7 @@ private val spaces = Regex("\\s+")
 fun identityKey(name: String?): String? = name?.trim()?.takeIf { it.any(Char::isLetterOrDigit) }
     ?.uppercase()?.replace(spaces, " ")
 
-internal fun List<PersonAliasEntity>.byIdentity() = associateBy { it.merchantKey }
+internal fun List<PersonAliasEntity>.byIdentity() = filterNot { it.voiceOnly }.associateBy { it.merchantKey }
 
 internal fun Map<String, PersonAliasEntity>.linked(name: String?): PersonAliasEntity? =
     get(identityKey(name)) ?: get(merchantKey(name))?.takeIf { it.label == null }

@@ -56,7 +56,11 @@ internal fun Identities(
                 )
             }
             own.forEach { alias ->
-                val mode = if (alias.trustedSince == null) R.string.ask_first else R.string.auto_exact
+                val mode = when {
+                    alias.voiceOnly -> R.string.voice_alias_only
+                    alias.trustedSince == null -> R.string.ask_first
+                    else -> R.string.auto_exact
+                }
                 OutlineButton(onClick = { selected = alias.merchantKey }) {
                     Text(
                         stringResource(R.string.time_and_detail, alias.label ?: alias.merchantKey, stringResource(mode))
@@ -120,7 +124,11 @@ internal fun Identities(
             title = { Text(alias.label ?: alias.merchantKey) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text(stringResource(R.string.trust_explanation, person.name))
+                    if (alias.voiceOnly) {
+                        Text(stringResource(R.string.voice_alias_only))
+                    } else {
+                        Text(stringResource(R.string.trust_explanation, person.name))
+                    }
                     LinkButton(onClick = {
                         onRemove(alias)
                         close()
@@ -130,11 +138,13 @@ internal fun Identities(
                 }
             },
             confirmButton = {
-                LinkButton(onClick = {
-                    onTrust(alias, enable)
-                    close()
-                }) {
-                    Text(stringResource(if (enable) R.string.enable_auto else R.string.ask_first))
+                if (!alias.voiceOnly) {
+                    LinkButton(onClick = {
+                        onTrust(alias, enable)
+                        close()
+                    }) {
+                        Text(stringResource(if (enable) R.string.enable_auto else R.string.ask_first))
+                    }
                 }
             },
             dismissButton = { LinkButton(onClick = close) { Text(stringResource(R.string.cancel)) } }

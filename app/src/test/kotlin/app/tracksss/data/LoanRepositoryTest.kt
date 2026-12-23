@@ -341,4 +341,21 @@ class LoanRepositoryTest {
         assertTrue(loans.pendingSplits.first().isEmpty())
         assertEquals(mapOf("Mira" to 25L), balances())
     }
+
+    @Test
+    fun learnedNamesResolveForVoiceWithoutMatchingBankCredits() = runTest {
+        val bill = paid(100, "CAFE")
+        loans.split(bill, listOf("Mira" to Money(4000), "Ravi" to Money(2500)))
+        val people = loans.people.first()
+        val mira = people.first { it.name == "Mira" }
+        val ravi = people.first { it.name == "Ravi" }
+        assertTrue(loans.addAlias(mira.id, "Meera Rao", voiceOnly = true))
+        assertTrue(!loans.addAlias(ravi.id, "Meera Rao", voiceOnly = true))
+        val alias = loans.aliases.first().single()
+        assertEquals("Mira", voiceNames(people, listOf(alias))["Meera Rao"])
+        got(40, "MEERA RAO")
+        assertTrue(questions().isEmpty())
+        loans.removeAlias(alias)
+        assertTrue(loans.aliases.first().isEmpty())
+    }
 }

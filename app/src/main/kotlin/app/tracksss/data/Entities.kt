@@ -113,7 +113,8 @@ data class PersonAliasEntity(
     val personId: Long,
     val label: String? = null,
     /** Opt-in applies only to exact incoming matches received after this time. */
-    val trustedSince: Long? = null
+    val trustedSince: Long? = null,
+    @ColumnInfo(defaultValue = "0") val voiceOnly: Boolean = false
 )
 
 /**

@@ -315,4 +315,8 @@
     <string name="voice_edit">Edit transcript</string>
     <string name="voice_new_people">New to People · %1$s. Check spelling before confirming.</string>
     <string name="voice_corrected">Shares updated. Check them and tap Confirm or Listen again.</string>
+    <string name="voice_alias_only">Voice Split only</string>
+    <string name="voice_learn_action">Correct and remember “%1$s”</string>
+    <string name="voice_learn_title">Who did “%1$s” mean?</string>
+    <string name="voice_learn_hint">Choose an existing person to fix this split and remember the name on this phone.</string>
 </resources>

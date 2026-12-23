@@ -138,13 +138,18 @@ class LoanRepository(private val db: TracksssDatabase, payments: Flow<List<Payme
     fun questionFor(paymentId: Long): Flow<RepaymentQuestion?> =
         questions.map { all -> all.find { it.item.id == paymentId } }
 
-    suspend fun addAlias(personId: Long, name: String): Boolean = db.withTransaction {
+    suspend fun addAlias(personId: Long, name: String, voiceOnly: Boolean = false): Boolean = db.withTransaction {
         val key = identityKey(name) ?: return@withTransaction false
         if (loans.person(personId) == null) return@withTransaction false
         if (loans.people().any { it.id != personId && identityKey(it.name) == key }) return@withTransaction false
         val old = loans.alias(key)
         if (old != null && old.personId != personId) return@withTransaction false
-        loans.save(PersonAliasEntity(key, personId, name.trim(), old?.trustedSince))
+        if (name.length > 80 || (voiceOnly && name.any { !it.isLetter() && it !in " -'" })) {
+            return@withTransaction false
+        }
+        if (old == null || old.voiceOnly || !voiceOnly) {
+            loans.save(PersonAliasEntity(key, personId, name.trim(), old?.trustedSince, voiceOnly))
+        }
         true
     }
 
@@ -152,7 +157,7 @@ class LoanRepository(private val db: TracksssDatabase, payments: Flow<List<Payme
 
     suspend fun trust(alias: PersonAliasEntity, since: Long?) = db.withTransaction {
         val current = loans.alias(alias.merchantKey) ?: return@withTransaction
-        if (current.personId == alias.personId) {
+        if (current.personId == alias.personId && !current.voiceOnly) {
             loans.save(current.copy(label = current.label ?: current.merchantKey, trustedSince = since))
         }
     }

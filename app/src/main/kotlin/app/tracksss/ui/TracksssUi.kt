@@ -468,6 +468,7 @@ fun TracksssUi(
                         onQueue = { total, allocation, owners, opened ->
                             loans.queueVoice(total, allocation.others, owners, opened)
                         },
+                        rememberName = { name, person -> loans.addAlias(person.id, name, voiceOnly = true) },
                         onSaved = { id ->
                             back()
                             if (id != null) {

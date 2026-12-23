@@ -119,6 +119,15 @@ class MigrationTest {
         db.close()
     }
 
+    @Test
+    fun versionFiveAddsEmptyVoiceQueueWithoutChangingPeople() = runTest {
+        createOld(5) { it.execSQL("INSERT INTO person (id, name) VALUES (1, 'Mira')") }
+        val db = Room.databaseBuilder(app, TracksssDatabase::class.java, NAME).build()
+        assertEquals("Mira", db.loans().people().single().name)
+        assertEquals(emptyList(), db.pendingVoice().all())
+        db.close()
+    }
+
     private companion object {
         const val NAME = "migration-test.db"
     }

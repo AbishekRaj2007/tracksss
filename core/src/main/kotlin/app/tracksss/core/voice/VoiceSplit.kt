@@ -14,6 +14,10 @@ data class SplitCommand(
     val amounts: List<Money>? = null,
     val ownAmount: Money? = null
 ) {
+    // Only infer a total when every participant, including the payer, has an explicit amount.
+    val statedTotal: Money?
+        get() = total ?: if (ownAmount != null && amounts != null) amounts.fold(ownAmount, Money::plus) else null
+
     fun allocate(payment: Money): Allocation? {
         if (total != null && total != payment) return null
         if (ownAmount != null && ownAmount.paise > payment.paise) return null

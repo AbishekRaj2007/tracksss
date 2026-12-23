@@ -53,7 +53,9 @@ class Notifier(private val context: Context) {
         if (offerVoice) {
             builder.addAction(action(R.string.voice_split, open(MainActivity.OPEN_VOICE, item.id), R.drawable.ic_mic))
         }
-        if (item.kind == PaymentKind.REPAYMENT) {
+        if (item.isSplit) {
+            builder.setContentText(text(R.string.voice_matched))
+        } else if (item.kind == PaymentKind.REPAYMENT) {
             builder.setContentText(text(R.string.repayment_saved))
         } else if (question != null) {
             builder

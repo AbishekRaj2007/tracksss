@@ -44,6 +44,67 @@ data class LoanEntry(val entry: LedgerEntryEntity, val item: PaymentItem)
 class LoanRepository(private val db: TracksssDatabase, payments: Flow<List<PaymentItem>>) {
     private val paymentDao = db.payments()
     private val loans = db.loans()
+    private val pending = db.pendingVoice()
+    val pendingSplits = pending.observe().map { it.drafts() }
+
+    suspend fun discardPending(id: String) = pending.delete(id)
+
+    /** Also check for a payment that arrived between the preview and confirmation. */
+    suspend fun queueVoice(
+        total: Money,
+        shares: List<Pair<String, Money>>,
+        owners: Map<String, Long>,
+        opened: Long
+    ): Boolean = db.withTransaction {
+        if (customShares(total, shares.map { it.second }) == null) return@withTransaction false
+        val id = java.util.UUID.randomUUID().toString()
+        pending.insert(
+            shares.mapIndexed { index, (name, amount) ->
+                PendingShare(id, index, opened, total.paise, name, owners[name], amount.paise)
+            }
+        )
+        matchPending()
+        true
+    }
+
+    // Caller holds the same Room transaction as the payment import or voice confirmation.
+    internal suspend fun matchPending() {
+        val drafts = pending.all().drafts()
+        if (drafts.isEmpty()) return
+        val candidates = drafts.associateWith { draft ->
+            paymentDao.similar(
+                draft.total.paise,
+                Direction.DEBIT,
+                draft.createdAt - RECENT_MILLIS,
+                draft.createdAt + RECENT_MILLIS
+            ).mapNotNull { payment ->
+                if (payment.inCash || payment.kind != PaymentKind.NORMAL || payment.possibleDuplicateOf != null ||
+                    paymentDao.hasDuplicate(payment.id) || loans.countEntriesOf(payment.id) != 0
+                ) {
+                    return@mapNotNull null
+                }
+                val key = merchantKey(payment.counterparty)
+                if (key != null && db.merchants().get(key)?.ownAccount == true) return@mapNotNull null
+                PaymentItem(payment, payment.counterparty, payment.kind, null)
+            }
+        }
+        val counts = candidates.values.flatten().groupingBy { it.id }.eachCount()
+        for ((draft, items) in candidates) {
+            val item = items.singleOrNull() ?: continue
+            if (counts[item.id] == 1) applyPending(draft, item)
+        }
+    }
+
+    suspend fun linkPending(id: String, item: PaymentItem): Boolean = db.withTransaction {
+        val draft = pending.all().drafts().find { it.id == id } ?: return@withTransaction false
+        applyPending(draft, item).also { if (it) matchPending() }
+    }
+
+    private suspend fun applyPending(draft: PendingVoice, item: PaymentItem): Boolean {
+        if (item.payment.amount != draft.total || !splitFromVoice(item, draft.shares, draft.people)) return false
+        pending.delete(draft.id)
+        return true
+    }
 
     /** Everyone the user has named, most recent first. Settled people stay, so their names can be picked again. */
     val people: Flow<List<PersonBalance>> =

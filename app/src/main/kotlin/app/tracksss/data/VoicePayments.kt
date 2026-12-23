@@ -4,7 +4,7 @@ import app.tracksss.core.Money
 import app.tracksss.core.parse.Direction
 import app.tracksss.core.parse.PaymentKind
 
-private const val RECENT_MILLIS = 15 * 60_000L
+internal const val RECENT_MILLIS = 15 * 60_000L
 
 internal fun PaymentItem.voiceEligible(): Boolean =
     payment.direction == Direction.DEBIT && kind == PaymentKind.NORMAL && entries.isEmpty() &&
@@ -19,7 +19,11 @@ internal fun voicePayments(
 ): List<PaymentItem> {
     val disputed = payments.mapNotNull { it.payment.possibleDuplicateOf }.toSet()
     return payments.filter { item ->
-        val matches = if (target != null) item.id == target else item.payment.occurredAt >= openedAt - RECENT_MILLIS
+        val matches = if (target != null) {
+            item.id == target
+        } else {
+            !item.payment.inCash && item.payment.occurredAt in (openedAt - RECENT_MILLIS)..(openedAt + RECENT_MILLIS)
+        }
         matches && item.voiceEligible() && item.id !in disputed && (amount == null || item.payment.amount == amount)
     }
 }

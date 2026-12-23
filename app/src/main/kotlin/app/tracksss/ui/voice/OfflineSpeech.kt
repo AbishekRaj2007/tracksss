@@ -23,6 +23,7 @@ private fun request(language: String) = Intent(RecognizerIntent.ACTION_RECOGNIZE
     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
     putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
     putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+    putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
     putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
 }
 
@@ -49,7 +50,7 @@ private suspend fun installedEnglish(context: Context, recognizer: SpeechRecogni
     }
 
 /** One foreground utterance. Never use the default recognizer, even if the offline model is missing. */
-internal suspend fun hear(context: Context, onReady: () -> Unit): Heard {
+internal suspend fun hear(context: Context, onReady: () -> Unit, partial: (String) -> Unit): Heard {
     if (Build.VERSION.SDK_INT < 31 || !SpeechRecognizer.isOnDeviceRecognitionAvailable(context)) {
         return Heard(error = SpeechIssue.UNAVAILABLE)
     }
@@ -63,7 +64,7 @@ internal suspend fun hear(context: Context, onReady: () -> Unit): Heard {
                 null
             }
             return withTimeoutOrNull(18000) {
-                listen(recognizer, installed ?: preferred, onReady)
+                listen(recognizer, installed ?: preferred, onReady, partial)
             } ?: Heard(error = SpeechIssue.NO_SPEECH)
         } finally {
             recognizer.cancel()
@@ -76,43 +77,50 @@ internal suspend fun hear(context: Context, onReady: () -> Unit): Heard {
     }
 }
 
-private suspend fun listen(recognizer: SpeechRecognizer, language: String, onReady: () -> Unit): Heard =
-    suspendCancellableCoroutine { continuation ->
-        fun finish(result: Heard) {
-            if (continuation.isActive) continuation.resume(result)
-        }
-        recognizer.setRecognitionListener(object : RecognitionListener {
-            override fun onReadyForSpeech(params: Bundle?) {
-                if (continuation.isActive) onReady()
-            }
-
-            override fun onResults(results: Bundle?) {
-                val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
-                finish(if (text.isNullOrBlank()) Heard(error = SpeechIssue.NO_SPEECH) else Heard(text))
-            }
-
-            override fun onError(error: Int) {
-                val issue = when (error) {
-                    SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED,
-                    SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> SpeechIssue.LANGUAGE
-
-                    SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> SpeechIssue.PERMISSION
-
-                    SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_AUDIO -> SpeechIssue.BUSY
-
-                    SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> SpeechIssue.NO_SPEECH
-
-                    else -> SpeechIssue.UNAVAILABLE
-                }
-                finish(Heard(error = issue))
-            }
-
-            override fun onBeginningOfSpeech() = Unit
-            override fun onEndOfSpeech() = Unit
-            override fun onPartialResults(partialResults: Bundle?) = Unit
-            override fun onBufferReceived(buffer: ByteArray?) = Unit
-            override fun onRmsChanged(rmsdB: Float) = Unit
-            override fun onEvent(eventType: Int, params: Bundle?) = Unit
-        })
-        recognizer.startListening(request(language))
+private suspend fun listen(
+    recognizer: SpeechRecognizer,
+    language: String,
+    onReady: () -> Unit,
+    partial: (String) -> Unit
+): Heard = suspendCancellableCoroutine { continuation ->
+    fun finish(result: Heard) {
+        if (continuation.isActive) continuation.resume(result)
     }
+    recognizer.setRecognitionListener(object : RecognitionListener {
+        override fun onReadyForSpeech(params: Bundle?) {
+            if (continuation.isActive) onReady()
+        }
+
+        override fun onResults(results: Bundle?) {
+            val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+            finish(if (text.isNullOrBlank()) Heard(error = SpeechIssue.NO_SPEECH) else Heard(text))
+        }
+
+        override fun onError(error: Int) {
+            val issue = when (error) {
+                SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED,
+                SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE -> SpeechIssue.LANGUAGE
+
+                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> SpeechIssue.PERMISSION
+
+                SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_AUDIO -> SpeechIssue.BUSY
+
+                SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> SpeechIssue.NO_SPEECH
+
+                else -> SpeechIssue.UNAVAILABLE
+            }
+            finish(Heard(error = issue))
+        }
+
+        override fun onBeginningOfSpeech() = Unit
+        override fun onEndOfSpeech() = Unit
+        override fun onPartialResults(partialResults: Bundle?) {
+            val words = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
+            if (continuation.isActive && !words.isNullOrBlank()) partial(words)
+        }
+        override fun onBufferReceived(buffer: ByteArray?) = Unit
+        override fun onRmsChanged(rmsdB: Float) = Unit
+        override fun onEvent(eventType: Int, params: Bundle?) = Unit
+    })
+    recognizer.startListening(request(language))
+}

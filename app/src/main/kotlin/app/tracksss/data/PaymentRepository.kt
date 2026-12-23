@@ -64,8 +64,11 @@ class PaymentRepository(private val db: TracksssDatabase) {
     fun alertsFor(paymentId: Long): Flow<List<AlertEntity>> = alerts.observeForPayment(paymentId)
 
     /** Safe to call again with alerts that were already processed. Returns the payments that were added. */
-    suspend fun process(incoming: List<IncomingAlert>, origin: PaymentOrigin): List<Long> =
-        db.withTransaction { incoming.mapNotNull { process(it, origin) } }
+    suspend fun process(incoming: List<IncomingAlert>, origin: PaymentOrigin): List<Long> = db.withTransaction {
+        val added = incoming.mapNotNull { process(it, origin) }
+        if (added.isNotEmpty()) LoanRepository(db, payments).matchPending()
+        added
+    }
 
     /** Returns the new payment, or null when the alert didn't add one. */
     private suspend fun process(alert: IncomingAlert, origin: PaymentOrigin): Long? {

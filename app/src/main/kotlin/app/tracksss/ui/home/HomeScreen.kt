@@ -81,6 +81,7 @@ fun HomeScreen(
     onOpenPeople: () -> Unit,
     onAddCash: () -> Unit,
     onVoice: () -> Unit,
+    pendingSplits: @Composable () -> Unit,
     allowedApps: Set<String>?,
     canReadApps: Boolean,
     onOpenApps: () -> Unit,
@@ -147,6 +148,7 @@ fun HomeScreen(
                             Text(stringResource(R.string.period_empty), Modifier.padding(20.dp))
                         }
                     }
+                    pendingSplits()
                     if (payments?.isEmpty() == true && progress == null && smsAccess == SmsAccess.ALLOWED) {
                         EmptyPanel(stringResource(R.string.payments_empty), R.drawable.ic_list)
                     }

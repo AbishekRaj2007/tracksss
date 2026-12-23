@@ -193,6 +193,15 @@ class BackupStore(private val db: TracksssDatabase) {
         const val TABLES = "tables"
 
         /** A table comes after the ones it refers to. */
-        val tables = listOf("payment", "alert", "merchant", "person", "person_alias", "ledger_entry", "own_category")
+        val tables = listOf(
+            "payment",
+            "alert",
+            "merchant",
+            "person",
+            "person_alias",
+            "ledger_entry",
+            "own_category",
+            "pending_voice"
+        )
     }
 }

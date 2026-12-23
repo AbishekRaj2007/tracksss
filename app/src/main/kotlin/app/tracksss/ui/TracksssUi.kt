@@ -46,6 +46,7 @@ import app.tracksss.ui.settings.SettingsScreen
 import app.tracksss.ui.split.BillScreen
 import app.tracksss.ui.split.SplitScreen
 import app.tracksss.ui.trends.TrendsScreen
+import app.tracksss.ui.voice.PendingPanel
 import app.tracksss.ui.voice.VoiceSplitScreen
 import java.time.YearMonth
 import kotlinx.coroutines.CoroutineScope
@@ -134,6 +135,7 @@ fun TracksssUi(
     val unclearAlerts by repository.unclearAlerts.collectAsState(initial = emptyList())
     val people by loans.people.collectAsState(initial = emptyList())
     val loanEntries by loans.entries.collectAsState(initial = emptyList())
+    val pending by loans.pendingSplits.collectAsState(initial = emptyList())
     val aliases by loans.aliases.collectAsState(initial = emptyList())
     val context = LocalContext.current.applicationContext
     val questions by loans.questions.collectAsState(initial = emptyList())
@@ -292,6 +294,18 @@ fun TracksssUi(
                     onSeeAll = { openTab(Tab.PAYMENTS) },
                     onOpenPeople = { openTab(Tab.PEOPLE) },
                     onAddCash = { open(Screen.ADD_CASH) },
+                    pendingSplits = {
+                        for (draft in pending) {
+                            key(draft.id) {
+                                PendingPanel(
+                                    draft,
+                                    payments.orEmpty(),
+                                    link = { item -> submit { loans.linkPending(draft.id, item) } },
+                                    discard = { scope.launch { loans.discardPending(draft.id) } }
+                                )
+                            }
+                        }
+                    },
                     onVoice = {
                         voiceId = null
                         open(Screen.VOICE)
@@ -451,9 +465,16 @@ fun TracksssUi(
                         onSave = { item, allocation, owners ->
                             loans.splitFromVoice(item, allocation.others, owners)
                         },
+                        onQueue = { total, allocation, owners, opened ->
+                            loans.queueVoice(total, allocation.others, owners, opened)
+                        },
                         onSaved = { id ->
                             back()
-                            openPayment(id)
+                            if (id != null) {
+                                openPayment(id)
+                            } else {
+                                Toast.makeText(context, R.string.voice_queued, Toast.LENGTH_SHORT).show()
+                            }
                         }
                     )
                 }

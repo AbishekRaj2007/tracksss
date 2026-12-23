@@ -71,6 +71,19 @@ class BackupStoreTest {
         loans.recordFriendPaid(Money(80_000), "Arun", "Film", null, 1_767_700_000_001)
     }
 
+    @Test
+    fun pendingVoiceSurvivesBackupAndMatchesImportedAlertOnce() = runTest {
+        val alert = inbox.first()
+        old.loans.queueVoice(Money(32000), listOf("Mira" to Money(16000)), emptyMap(), alert.receivedAt)
+        val new = Phone()
+        new.restore(old.store.create(emptySet(), at = 42))
+        assertEquals(old.db.pendingVoice().all(), new.db.pendingVoice().all())
+        assertTrue(new.balances().isEmpty())
+        repeat(2) { new.payments.process(listOf(alert), PaymentOrigin.IMPORT) }
+        assertTrue(new.db.pendingVoice().all().isEmpty())
+        assertEquals(mapOf("Mira" to Money(16000)), new.balances())
+    }
+
     private suspend fun backup(): ByteArray {
         old.fill()
         return old.store.create(setOf("com.example.pay"), at = 42)

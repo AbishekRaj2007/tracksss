@@ -42,6 +42,7 @@ class VoiceSplitScreenTest {
         )
         val item = PaymentItem(debit, "Cafe", PaymentKind.NORMAL, null)
         val saved = mutableListOf<Allocation>()
+        val queued = mutableListOf<Allocation>()
         val session = mutableIntStateOf(0)
         val responses = ArrayDeque(
             listOf("Mira 25 Ravi 20 rest mine", "Do not confirm", "Split sixty equally with Ravi and Mira", "Confirm")
@@ -49,16 +50,30 @@ class VoiceSplitScreenTest {
         activity.setContent {
             TracksssTheme {
                 key(session.intValue) {
+                    val missing = session.intValue == 2
                     VoiceSplitScreen(
-                        target = item.id, payments = listOf(item), people = emptyList(), aliases = emptyList(),
+                        target = if (missing) null else item.id,
+                        payments = if (missing) emptyList() else listOf(item),
+                        people = emptyList(), aliases = emptyList(),
                         onBack = {}, onSettings = {}, onManual = {},
                         onSave = { payment, allocation, _ ->
                             assertEquals(item, payment)
                             saved.add(allocation)
                         },
+                        onQueue = { total, allocation, _, _ ->
+                            assertTrue(missing)
+                            assertEquals(Money(6000), total)
+                            queued.add(allocation)
+                        },
                         onSaved = {},
-                        listen = { _, ready ->
+                        listen = { _, ready, partial ->
                             ready()
+                            if (missing && responses.size == 2) {
+                                partial("Split 60 with Ravi")
+                                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+                                    kotlinx.coroutines.delay(400)
+                                }
+                            }
                             Heard(responses.removeFirst())
                         }
                     )
@@ -83,6 +98,16 @@ class VoiceSplitScreenTest {
         repeat(5) { advanceFrames() }
         assertTrue(responses.isEmpty())
         assertEquals(listOf(Allocation(Money(2000), listOf("Ravi" to Money(2000), "Mira" to Money(2000)))), saved)
+        responses.addAll(listOf("Split 60, Ravi 25, Mira 20, rest mine", "Confirm"))
+        session.intValue++
+        advanceFrames()
+        assertTrue(queued.isEmpty())
+        advanceFrames()
+        assertEquals(1, responses.size)
+        assertTrue(queued.isEmpty())
+        repeat(5) { advanceFrames() }
+        assertEquals(Allocation(Money(1500), listOf("Ravi" to Money(2500), "Mira" to Money(2000))), queued.single())
+        assertEquals(1, saved.size)
         controller.pause().stop().destroy()
     }
 }

@@ -31,6 +31,8 @@ class VoiceSplitTest {
 
     @Test
     fun customAndSpokenNumbers() {
+        assertEquals(Money(6000), parseSplit("me 5 Ravi 35 Mira 20", names)?.statedTotal)
+        assertNull(parseSplit("Ravi 35 Mira 20 rest mine", names)?.statedTotal)
         val result = Allocation(Money(500), listOf("Ravi" to Money(3500), "Mira" to Money(2000)))
         assertEquals(result, plan("split 35 for Ravi and 20 for Mira"))
         assertEquals(result, plan("Ravi thirty five, Mira 20, rest mine"))

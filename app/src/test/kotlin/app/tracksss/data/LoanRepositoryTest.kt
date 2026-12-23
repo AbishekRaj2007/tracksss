@@ -294,4 +294,51 @@ class LoanRepositoryTest {
         assertTrue(!loans.splitFromVoice(other, shares, emptyMap()))
         assertEquals(mapOf("Mira" to 20L, "Ravi" to 20L), balances())
     }
+
+    @Test
+    fun pendingSplitWaitsForDebitThenAppliesExactlyOnce() = runTest {
+        val at = clock + 3_600_000
+        val shares = listOf("Mira" to Money(2000), "Ravi" to Money(2000))
+        assertTrue(loans.queueVoice(Money(6000), shares, emptyMap(), at))
+        assertTrue(balances().isEmpty())
+        got(60, "CAFE")
+        assertEquals(1, loans.pendingSplits.first().size)
+        clock = at - 3_600_000 + 1000
+        paid(65, "SHOP")
+        assertTrue(balances().isEmpty())
+        clock = at - 3_600_000 + 2000
+        val id = paid(60, "CAFE")
+        assertTrue(loans.pendingSplits.first().isEmpty())
+        assertEquals(mapOf("Mira" to 20L, "Ravi" to 20L), balances())
+        assertEquals(Money(2000), payments.payments.first().single { it.id == id }.yourShare)
+        paid(60, "CAFE")
+        assertEquals(2, db.loans().entries().size)
+    }
+
+    @Test
+    fun conflictingDraftsRequireManualChoiceAndStaleDebitsAreIgnored() = runTest {
+        paid(60, "SHOP")
+        val at = clock + 3_600_000
+        for (name in listOf("Mira", "Ravi")) {
+            loans.queueVoice(Money(6000), listOf(name to Money(2500)), emptyMap(), at)
+        }
+        val id = paid(60, "CAFE")
+        assertTrue(balances().isEmpty())
+        val drafts = loans.pendingSplits.first()
+        assertEquals(2, drafts.size)
+        val item = payments.payments.first().single { it.id == id }
+        assertTrue(loans.linkPending(drafts.first().id, item))
+        assertTrue(!loans.linkPending(drafts.first().id, item))
+        loans.discardPending(drafts.last().id)
+        assertTrue(loans.pendingSplits.first().isEmpty())
+        assertEquals(1, db.loans().entries().size)
+    }
+
+    @Test
+    fun debitArrivingDuringConfirmationIsMatched() = runTest {
+        paid(60, "CAFE")
+        loans.queueVoice(Money(6000), listOf("Mira" to Money(2500)), emptyMap(), clock - 10_000)
+        assertTrue(loans.pendingSplits.first().isEmpty())
+        assertEquals(mapOf("Mira" to 25L), balances())
+    }
 }

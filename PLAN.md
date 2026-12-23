@@ -109,7 +109,12 @@ permissions and opens the same protected screen as the Home mic.
 A notification pins one payment. The shortcut looks for unsplit debits from the last 15 minutes,
 waits for delayed alerts and asks which payment to use when several match.
 
-Say “Split sixty equally with Mira and Ravi” or “Mira 25, Ravi 20, rest mine”.
+Say “Split sixty equally with Mira and Ravi” or “Split 60, Mira 25, Ravi 20, rest mine”.
+Interim speech results appear as they arrive. A stated total lets the app preview the shares before
+the bank alert arrives. A confirmed split without a payment stays on Home and in local backups.
+Only one eligible bank debit for the exact amount within 15 minutes before or after the request can
+match automatically. Ambiguous splits stay pending for manual linking or removal. Only the linked
+payment changes balances, and an alert imported later can still match by its payment timestamp.
 Check the payment and shares, then say “Confirm” or “Cancel”. You can also confirm by tapping.
 Voice input requires microphone access and Android 12 or later with on-device English recognition.
 Audio and transcripts are never stored by Tracksss. If speech is unavailable, type the same command.

@@ -87,7 +87,8 @@ fun PeopleScreen(
     tabs: @Composable () -> Unit,
     onOpen: (Long) -> Unit,
     onAddCashLoan: () -> Unit,
-    onAddFriendBill: () -> Unit
+    onAddFriendBill: () -> Unit,
+    onGroups: () -> Unit
 ) {
     // Open debts first. The sort keeps the most recent on top within each group.
     val sorted = people.sortedBy { it.balance.paise == 0L }
@@ -111,6 +112,7 @@ fun PeopleScreen(
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             LoanTotals(people)
                             if (people.isEmpty()) Text(stringResource(R.string.loans_empty))
+                            OutlineButton(onClick = onGroups) { Text(stringResource(R.string.friend_groups)) }
                             OutlineButton(onClick = onAddFriendBill) { Text(stringResource(R.string.friend_paid)) }
                         }
                     }

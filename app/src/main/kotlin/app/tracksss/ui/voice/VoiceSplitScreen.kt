@@ -43,7 +43,8 @@ import app.tracksss.core.Money
 import app.tracksss.core.voice.Allocation
 import app.tracksss.core.voice.correctSplit
 import app.tracksss.core.voice.isConfirmation
-import app.tracksss.core.voice.parseSplit
+import app.tracksss.core.voice.parseSplitWithGroups
+import app.tracksss.data.FriendGroup
 import app.tracksss.data.PaymentItem
 import app.tracksss.data.PersonAliasEntity
 import app.tracksss.data.PersonBalance
@@ -94,6 +95,7 @@ internal fun VoiceSplitScreen(
     onSave: suspend (PaymentItem, Allocation, Map<String, Long>) -> Boolean,
     onQueue: suspend (Money, Allocation, Map<String, Long>, Long) -> Boolean,
     onSaved: (Long?) -> Unit,
+    groups: List<FriendGroup> = emptyList(),
     rememberName: suspend (String, PersonBalance) -> Boolean = { _, _ -> false },
     listen: (suspend (Context, () -> Unit, (String) -> Unit) -> Heard)? = null
 ) {
@@ -105,6 +107,13 @@ internal fun VoiceSplitScreen(
     val lifecycle = (LocalActivity.current as LifecycleOwner).lifecycle
     val opened = remember { System.currentTimeMillis() }
     val identities = remember(people, aliases) { voiceNames(people, aliases) }
+    val groupNames = remember(groups, people) {
+        val byId = people.associate { it.id to it.name }
+        groups.mapNotNull { group ->
+            val names = group.memberIds.mapNotNull(byId::get)
+            if (names.size == group.memberIds.size) group.name to names else null
+        }.toMap()
+    }
     var transcript by remember { mutableStateOf("") }
     var partial by remember { mutableStateOf("") }
     var submitted by remember { mutableStateOf("") }
@@ -115,7 +124,8 @@ internal fun VoiceSplitScreen(
     var review by remember { mutableStateOf<Preview?>(null) }
     var resumed by remember { mutableStateOf(lifecycle.currentState == Lifecycle.State.RESUMED) }
     var start by remember { mutableStateOf(true) }
-    val command = remember(submitted, identities) { parseSplit(submitted, identities) }
+    val command =
+        remember(submitted, identities, groupNames) { parseSplitWithGroups(submitted, identities, groupNames) }
     val choices = remember(payments, target, command) { voicePayments(payments, target, command?.statedTotal, opened) }
     val payment = choices.find { it.id == selected } ?: choices.singleOrNull().takeIf { selected == null }
     val latest by rememberUpdatedState(choices)
@@ -199,7 +209,7 @@ internal fun VoiceSplitScreen(
         val hints = if (confirming) {
             emptyList()
         } else {
-            listOf("split", "rupees", "equally", "rest mine") + identities.keys.filter { name ->
+            listOf("split", "rupees", "equally", "rest mine") + (groupNames.keys + identities.keys).filter { name ->
                 name.length in 2..40 && name.all { it.isLetter() || it == ' ' }
             }.take(40)
         }
@@ -246,7 +256,7 @@ internal fun VoiceSplitScreen(
         payment == null -> R.string.voice_pick
         else -> R.string.voice_hint
     }
-    val interim = remember(partial, identities) { parseSplit(partial, identities) }
+    val interim = remember(partial, identities, groupNames) { parseSplitWithGroups(partial, identities, groupNames) }
     val interimTotal = interim?.statedTotal
     val liveShares = if (mode == Mode.COMMAND && interimTotal != null) interim.allocate(interimTotal) else null
     val nameToLearn = learning

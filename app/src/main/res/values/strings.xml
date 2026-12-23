@@ -319,4 +319,12 @@
     <string name="voice_learn_action">Correct and remember “%1$s”</string>
     <string name="voice_learn_title">Who did “%1$s” mean?</string>
     <string name="voice_learn_hint">Choose an existing person to fix this split and remember the name on this phone.</string>
+    <string name="friend_groups">Friend groups</string>
+    <string name="group_example">Say “Split 600 with Office Friends” to split equally with that group.</string>
+    <string name="group_add">New group</string>
+    <string name="group_name">Group name</string>
+    <string name="group_needs_people">Add someone in People before creating a group.</string>
+    <string name="group_invalid">Use a unique group name and select one to thirty people.</string>
+    <string name="group_remove">Remove group</string>
+    <string name="group_remove_confirm">Tap again to remove group</string>
 </resources>

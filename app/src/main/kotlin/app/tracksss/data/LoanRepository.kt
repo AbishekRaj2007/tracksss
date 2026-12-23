@@ -44,6 +44,32 @@ data class LoanEntry(val entry: LedgerEntryEntity, val item: PaymentItem)
 class LoanRepository(private val db: TracksssDatabase, payments: Flow<List<PaymentItem>>) {
     private val paymentDao = db.payments()
     private val loans = db.loans()
+    private val groups = db.friendGroups()
+    val friendGroups = groups.observe().map { members ->
+        members.groupBy { it.groupId }.map { (id, rows) ->
+            FriendGroup(id, rows.first().name, rows.map { it.personId })
+        }
+    }
+
+    suspend fun saveGroup(id: String?, label: String, members: List<Long>): Boolean = db.withTransaction {
+        val name = label.trim().replace(Regex("""\s+"""), " ")
+        val key = identityKey(name) ?: return@withTransaction false
+        val existing = groups.all()
+        if (name.length > 60 || name.any { !it.isLetter() && it !in " '-" }) return@withTransaction false
+        if (members.toSet().size !in 1..30 || members.any { loans.person(it) == null }) return@withTransaction false
+        if (loans.people().any { identityKey(it.name) == key } || loans.alias(key) != null) return@withTransaction false
+        if (existing.any { it.groupId != id && identityKey(it.name) == key }) return@withTransaction false
+        if (id != null && existing.none { it.groupId == id }) return@withTransaction false
+        val groupId = id ?: java.util.UUID.randomUUID().toString()
+        groups.delete(groupId)
+        groups.insert(members.distinct().map { FriendGroupMember(groupId, name, it) })
+        true
+    }
+
+    suspend fun deleteGroup(id: String) {
+        groups.delete(id)
+    }
+
     private val pending = db.pendingVoice()
     val pendingSplits = pending.observe().map { it.drafts() }
 
@@ -372,6 +398,7 @@ class LoanRepository(private val db: TracksssDatabase, payments: Flow<List<Payme
             else -> {
                 loans.moveEntriesOfPerson(personId, existing.id)
                 loans.moveAliases(personId, existing.id)
+                groups.mergePerson(personId, existing.id)
                 loans.deletePerson(personId)
                 addAlias(existing.id, person.name)
                 existing.id

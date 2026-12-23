@@ -33,6 +33,7 @@ import app.tracksss.ui.detail.OwnCategories
 import app.tracksss.ui.detail.PaymentDetailScreen
 import app.tracksss.ui.detail.PersonShare
 import app.tracksss.ui.home.HomeScreen
+import app.tracksss.ui.loans.FriendGroupsScreen
 import app.tracksss.ui.loans.Identities
 import app.tracksss.ui.loans.LoanDetails
 import app.tracksss.ui.loans.LoanScreen
@@ -81,6 +82,7 @@ private enum class Screen {
     LOAN,
     PEOPLE,
     PERSON,
+    GROUPS,
     VOICE,
     SPLIT,
     BILL,
@@ -136,6 +138,7 @@ fun TracksssUi(
     val people by loans.people.collectAsState(initial = emptyList())
     val loanEntries by loans.entries.collectAsState(initial = emptyList())
     val pending by loans.pendingSplits.collectAsState(initial = emptyList())
+    val groups by loans.friendGroups.collectAsState(initial = emptyList())
     val aliases by loans.aliases.collectAsState(initial = emptyList())
     val context = LocalContext.current.applicationContext
     val questions by loans.questions.collectAsState(initial = emptyList())
@@ -447,7 +450,16 @@ fun TracksssUi(
                     tabs = tabs,
                     onOpen = ::openPerson,
                     onAddCashLoan = { openLoan(0, PaymentKind.LENT) },
-                    onAddFriendBill = { open(Screen.BILL) }
+                    onAddFriendBill = { open(Screen.BILL) },
+                    onGroups = { open(Screen.GROUPS) }
+                )
+
+                Screen.GROUPS -> FriendGroupsScreen(
+                    groups = groups,
+                    people = people,
+                    onSave = loans::saveGroup,
+                    onDelete = loans::deleteGroup,
+                    onBack = ::back
                 )
 
                 Screen.VOICE -> key(voiceSession) {
@@ -456,6 +468,7 @@ fun TracksssUi(
                         payments = payments.orEmpty(),
                         people = people,
                         aliases = aliases,
+                        groups = groups,
                         onBack = ::back,
                         onSettings = onOpenSettings,
                         onManual = { id ->

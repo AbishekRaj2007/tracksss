@@ -25,16 +25,18 @@ import kotlinx.coroutines.flow.Flow
         PersonAliasEntity::class,
         LedgerEntryEntity::class,
         OwnCategoryEntity::class,
-        PendingShare::class
+        PendingShare::class,
+        FriendGroupMember::class
     ],
-    version = 7,
+    version = 8,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
         AutoMigration(from = 4, to = 5),
         AutoMigration(from = 5, to = 6),
-        AutoMigration(from = 6, to = 7)
+        AutoMigration(from = 6, to = 7),
+        AutoMigration(from = 7, to = 8)
     ]
 )
 @TypeConverters(CategoryConverter::class)
@@ -44,6 +46,8 @@ abstract class TracksssDatabase : RoomDatabase() {
     abstract fun alerts(): AlertDao
 
     abstract fun merchants(): MerchantDao
+
+    abstract fun friendGroups(): FriendGroupDao
 
     abstract fun pendingVoice(): PendingVoiceDao
 

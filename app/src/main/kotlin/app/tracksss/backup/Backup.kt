@@ -201,7 +201,8 @@ class BackupStore(private val db: TracksssDatabase) {
             "person_alias",
             "ledger_entry",
             "own_category",
-            "pending_voice"
+            "pending_voice",
+            "friend_group"
         )
     }
 }

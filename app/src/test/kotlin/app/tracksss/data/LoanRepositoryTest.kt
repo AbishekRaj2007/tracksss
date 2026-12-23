@@ -358,4 +358,23 @@ class LoanRepositoryTest {
         loans.removeAlias(alias)
         assertTrue(loans.aliases.first().isEmpty())
     }
+
+    @Test
+    fun groupsKeepMembershipWhenPeopleMergeAndRejectConflictingNames() = runTest {
+        val bill = paid(100, "CAFE")
+        loans.split(bill, listOf("Mira" to Money(4000), "Ravi" to Money(2500)))
+        val ids = loans.people.first().associate { it.name to it.id }
+        val mira = ids.getValue("Mira")
+        val ravi = ids.getValue("Ravi")
+        assertTrue(!loans.saveGroup(null, "Mira", listOf(ravi)))
+        assertTrue(loans.saveGroup(null, "Office Friends", listOf(mira, ravi)))
+        val group = loans.friendGroups.first().single()
+        assertTrue(!loans.saveGroup(null, "office friends", listOf(ravi)))
+        loans.renamePerson(mira, "Ravi")
+        assertEquals(listOf(ravi), loans.friendGroups.first().single().memberIds)
+        assertTrue(loans.saveGroup(group.id, "Lunch Friends", listOf(ravi)))
+        assertEquals("Lunch Friends", loans.friendGroups.first().single().name)
+        loans.deleteGroup(group.id)
+        assertTrue(loans.friendGroups.first().isEmpty())
+    }
 }

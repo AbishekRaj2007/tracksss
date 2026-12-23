@@ -3,14 +3,10 @@ package app.tracksss.ui.split
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,9 +26,12 @@ import app.tracksss.core.categorise.OwnCategory
 import app.tracksss.core.ledger.equalShares
 import app.tracksss.data.PersonBalance
 import app.tracksss.ui.AmountField
+import app.tracksss.ui.ChoiceChip
 import app.tracksss.ui.DayDialog
 import app.tracksss.ui.FormColumn
+import app.tracksss.ui.LedgerField
 import app.tracksss.ui.MainButton
+import app.tracksss.ui.OutlineButton
 import app.tracksss.ui.ScreenFrame
 import app.tracksss.ui.categoryLabel
 import app.tracksss.ui.dayName
@@ -69,18 +68,17 @@ fun BillScreen(
 
     ScreenFrame(stringResource(R.string.friend_paid), onBack) { padding ->
         FormColumn(padding) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(!knowsShare, { knowsShare = false }, { Text(stringResource(R.string.split_equal)) })
-                FilterChip(knowsShare, { knowsShare = true }, { Text(stringResource(R.string.bill_know_share)) })
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoiceChip(!knowsShare, { knowsShare = false }, { Text(stringResource(R.string.split_equal)) })
+                ChoiceChip(knowsShare, { knowsShare = true }, { Text(stringResource(R.string.bill_know_share)) })
             }
             AmountField(amountText, { amountText = it }, if (knowsShare) R.string.bill_share else R.string.bill_total)
             if (!knowsShare) {
-                OutlinedTextField(
+                LedgerField(
                     value = countText,
                     onValueChange = { countText = it },
                     label = { Text(stringResource(R.string.bill_people)) },
                     isError = countText.isNotBlank() && (count == null || count < 2),
-                    singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -91,41 +89,43 @@ fun BillScreen(
                     )
                 }
             }
-            OutlinedTextField(
+            LedgerField(
                 value = person,
                 onValueChange = { person = it },
                 label = { Text(stringResource(R.string.bill_who_paid)) },
-                singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 modifier = Modifier.fillMaxWidth()
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 people.sortedByDescending { it.entryCount }.take(SUGGESTIONS).forEach {
-                    FilterChip(
+                    ChoiceChip(
                         selected = it.name.equals(person.trim(), ignoreCase = true),
                         onClick = { person = it.name },
                         label = { Text(it.name) }
                     )
                 }
             }
-            OutlinedTextField(
+            LedgerField(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text(stringResource(R.string.add_cash_hint)) },
-                singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            Text(stringResource(R.string.add_cash_category))
+            Text(
+                stringResource(R.string.add_cash_category),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 (BuiltInCategory.entries - BuiltInCategory.CASH + ownCategories).forEach {
-                    FilterChip(
+                    ChoiceChip(
                         selected = category == it,
                         onClick = { category = if (category == it) null else it },
                         label = { Text(categoryLabel(it)) }
                     )
                 }
             }
-            OutlinedButton(onClick = { pickDay = true }) {
+            OutlineButton(onClick = { pickDay = true }) {
                 Text(stringResource(R.string.time_and_detail, stringResource(R.string.date_label), dayName(day)))
             }
             MainButton(stringResource(R.string.save), enabled = share != null && person.isNotBlank()) {

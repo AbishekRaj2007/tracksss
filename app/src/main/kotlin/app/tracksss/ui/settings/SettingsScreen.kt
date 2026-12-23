@@ -12,17 +12,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -30,6 +31,9 @@ import androidx.compose.ui.unit.dp
 import app.tracksss.R
 import app.tracksss.backup.FileActions
 import app.tracksss.backup.FileStatus
+import app.tracksss.ui.ActionButton
+import app.tracksss.ui.LinkButton
+import app.tracksss.ui.OutlineButton
 import app.tracksss.ui.Panel
 import app.tracksss.ui.ScreenFrame
 import app.tracksss.ui.SectionTitle
@@ -68,10 +72,14 @@ fun SettingsScreen(controls: SettingsControls, paymentCount: Int, onBack: () -> 
         Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)) {
             Panel(Modifier.padding(panelPadding)) {
                 ListItem(
+                    trailingContent = {
+                        Icon(painterResource(R.drawable.ic_next), null, tint = MaterialTheme.colorScheme.primary)
+                    },
                     supportingContent = { Text(stringResource(R.string.apps_setting)) },
                     colors = panelRowColors(),
                     modifier = Modifier.clickable(onClick = onOpenApps)
                 ) { Text(stringResource(R.string.apps_title)) }
+                HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                 ListItem(
                     supportingContent = {
                         Text(stringResource(if (canLock) R.string.lock_setting else R.string.lock_needs_pin))
@@ -94,10 +102,10 @@ fun SettingsScreen(controls: SettingsControls, paymentCount: Int, onBack: () -> 
                     )
                     if (!isReady) LinearProgressIndicator(Modifier.fillMaxWidth())
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = controls.onBackUp, enabled = isReady) {
+                        ActionButton(onClick = controls.onBackUp, enabled = isReady) {
                             Text(stringResource(R.string.backup_now))
                         }
-                        OutlinedButton(onClick = controls.onRestore, enabled = isReady) {
+                        OutlineButton(onClick = controls.onRestore, enabled = isReady) {
                             Text(stringResource(R.string.restore))
                         }
                     }
@@ -108,7 +116,7 @@ fun SettingsScreen(controls: SettingsControls, paymentCount: Int, onBack: () -> 
             Panel(Modifier.padding(panelPadding)) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.export_explanation))
-                    OutlinedButton(onClick = controls.onExport, enabled = isReady) {
+                    OutlineButton(onClick = controls.onExport, enabled = isReady) {
                         Text(stringResource(R.string.export_now))
                     }
                 }
@@ -125,7 +133,7 @@ private fun StatusDialog(status: FileStatus, paymentCount: Int, files: FileActio
 
         is FileStatus.Finished -> AlertDialog(
             onDismissRequest = files::dismiss,
-            confirmButton = { TextButton(onClick = files::dismiss) { Text(stringResource(R.string.ok)) } },
+            confirmButton = { LinkButton(onClick = files::dismiss) { Text(stringResource(R.string.ok)) } },
             text = { Text(stringResource(status.message)) }
         )
 
@@ -145,13 +153,13 @@ private fun StatusDialog(status: FileStatus, paymentCount: Int, files: FileActio
                     )
                 },
                 confirmButton = {
-                    TextButton(onClick = {
+                    LinkButton(onClick = {
                         files.dismiss()
                         files.restore(status.backup)
                     }) { Text(stringResource(R.string.restore)) }
                 },
                 dismissButton = {
-                    TextButton(onClick = files::dismiss) { Text(stringResource(R.string.cancel)) }
+                    LinkButton(onClick = files::dismiss) { Text(stringResource(R.string.cancel)) }
                 }
             )
         }

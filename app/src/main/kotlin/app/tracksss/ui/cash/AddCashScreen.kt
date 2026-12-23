@@ -5,9 +5,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,9 +25,12 @@ import app.tracksss.core.categorise.BuiltInCategory
 import app.tracksss.core.categorise.Category
 import app.tracksss.core.categorise.OwnCategory
 import app.tracksss.ui.AmountField
+import app.tracksss.ui.ChoiceChip
 import app.tracksss.ui.DayDialog
 import app.tracksss.ui.FormColumn
+import app.tracksss.ui.LedgerField
 import app.tracksss.ui.MainButton
+import app.tracksss.ui.OutlineButton
 import app.tracksss.ui.ScreenFrame
 import app.tracksss.ui.categoryLabel
 import app.tracksss.ui.dayName
@@ -56,24 +57,27 @@ fun AddCashScreen(
     ScreenFrame(stringResource(R.string.add_cash_title), onBack) { padding ->
         FormColumn(padding) {
             AmountField(amountText, { amountText = it }, R.string.amount_label, Modifier.focusRequester(focus))
-            OutlinedTextField(
+            LedgerField(
                 value = name,
                 onValueChange = { name = it },
                 label = { Text(stringResource(R.string.add_cash_hint)) },
-                singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            Text(stringResource(R.string.add_cash_category))
+            Text(
+                stringResource(R.string.add_cash_category),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 (BuiltInCategory.entries - BuiltInCategory.CASH + ownCategories).forEach {
-                    FilterChip(
+                    ChoiceChip(
                         selected = category == it,
                         onClick = { category = if (category == it) null else it },
                         label = { Text(categoryLabel(it)) }
                     )
                 }
             }
-            OutlinedButton(onClick = { pickDay = true }) {
+            OutlineButton(onClick = { pickDay = true }) {
                 Text(stringResource(R.string.time_and_detail, stringResource(R.string.date_label), dayName(day)))
             }
             MainButton(stringResource(R.string.save), enabled = amount != null) {

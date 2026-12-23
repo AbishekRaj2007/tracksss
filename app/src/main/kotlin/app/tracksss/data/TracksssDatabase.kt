@@ -26,8 +26,13 @@ import kotlinx.coroutines.flow.Flow
         LedgerEntryEntity::class,
         OwnCategoryEntity::class
     ],
-    version = 4,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)]
+    version = 5,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
+        AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5)
+    ]
 )
 @TypeConverters(CategoryConverter::class)
 abstract class TracksssDatabase : RoomDatabase() {
@@ -67,6 +72,9 @@ interface PaymentDao {
 
     @Query("SELECT * FROM payment WHERE id = :id")
     suspend fun get(id: Long): PaymentEntity?
+
+    @Query("SELECT EXISTS(SELECT 1 FROM payment WHERE possibleDuplicateOf = :id)")
+    suspend fun hasDuplicate(id: Long): Boolean
 
     @Query("SELECT * FROM payment")
     suspend fun all(): List<PaymentEntity>
@@ -174,6 +182,21 @@ interface LoanDao {
     @Query("SELECT * FROM person_alias")
     fun observeAliases(): Flow<List<PersonAliasEntity>>
 
+    @Query("SELECT * FROM person_alias WHERE merchantKey = :key")
+    suspend fun alias(key: String): PersonAliasEntity?
+
+    @Query("DELETE FROM person_alias WHERE merchantKey = :key AND personId = :personId")
+    suspend fun unlink(personId: Long, key: String)
+
+    @Query("SELECT * FROM person")
+    suspend fun people(): List<PersonEntity>
+
+    @Query("SELECT * FROM person_alias")
+    suspend fun aliases(): List<PersonAliasEntity>
+
+    @Query("UPDATE ledger_entry SET settlesPaymentId = :newId WHERE settlesPaymentId = :oldId")
+    suspend fun moveSettlements(oldId: Long, newId: Long)
+
     @Query("UPDATE person_alias SET personId = :newId WHERE personId = :oldId")
     suspend fun moveAliases(oldId: Long, newId: Long)
 
@@ -188,6 +211,9 @@ interface LoanDao {
 
     @Query("SELECT * FROM ledger_entry WHERE dueOn >= :day")
     suspend fun entriesDueFrom(day: Long): List<LedgerEntryEntity>
+
+    @Query("SELECT * FROM ledger_entry")
+    suspend fun entries(): List<LedgerEntryEntity>
 
     @Query("SELECT * FROM ledger_entry")
     fun observeEntries(): Flow<List<LedgerEntryEntity>>

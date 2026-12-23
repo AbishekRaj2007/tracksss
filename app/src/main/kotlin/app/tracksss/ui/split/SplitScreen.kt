@@ -12,11 +12,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,10 +34,14 @@ import app.tracksss.core.ledger.equalShares
 import app.tracksss.data.PaymentItem
 import app.tracksss.data.PersonBalance
 import app.tracksss.ui.AmountHeader
+import app.tracksss.ui.ChoiceChip
 import app.tracksss.ui.FormColumn
+import app.tracksss.ui.LedgerField
+import app.tracksss.ui.LinkButton
 import app.tracksss.ui.MainButton
 import app.tracksss.ui.Panel
 import app.tracksss.ui.ScreenFrame
+import app.tracksss.ui.amountColor
 import app.tracksss.ui.parseAmount
 import app.tracksss.ui.rupees
 import app.tracksss.ui.title
@@ -82,10 +83,10 @@ fun SplitScreen(
 
     ScreenFrame(stringResource(R.string.split), onBack) { padding ->
         FormColumn(padding) {
-            AmountHeader(total.rupees(), item.title())
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(!custom, { custom = false }, { Text(stringResource(R.string.split_equal)) })
-                FilterChip(custom, { custom = true }, { Text(stringResource(R.string.split_custom)) })
+            AmountHeader(total.rupees(), item.title(), tint = item.amountColor())
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoiceChip(!custom, { custom = false }, { Text(stringResource(R.string.split_equal)) })
+                ChoiceChip(custom, { custom = true }, { Text(stringResource(R.string.split_custom)) })
             }
             Panel {
                 val yours = shares?.yours ?: total.takeIf { names.isEmpty() }
@@ -106,12 +107,11 @@ fun SplitScreen(
                     ) {
                         if (custom) {
                             val text = amounts[name].orEmpty()
-                            OutlinedTextField(
+                            LedgerField(
                                 value = text,
                                 onValueChange = { amounts = amounts + (name to it) },
                                 label = { Text(stringResource(R.string.amount_label)) },
                                 isError = text.isNotBlank() && parseAmount(text) == null,
-                                singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                 modifier = Modifier.width(144.dp)
                             )
@@ -128,11 +128,10 @@ fun SplitScreen(
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
+                LedgerField(
                     value = typed,
                     onValueChange = { typed = it },
                     label = { Text(stringResource(R.string.split_add_hint)) },
-                    singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Words,
                         imeAction = ImeAction.Done
@@ -140,14 +139,14 @@ fun SplitScreen(
                     keyboardActions = KeyboardActions(onDone = { addTyped() }),
                     modifier = Modifier.weight(1f)
                 )
-                TextButton(onClick = ::addTyped, enabled = typed.isNotBlank()) { Text(stringResource(R.string.add)) }
+                LinkButton(onClick = ::addTyped, enabled = typed.isNotBlank()) { Text(stringResource(R.string.add)) }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 people
                     .filter { person -> names.none { it.equals(person.name, ignoreCase = true) } }
                     .sortedByDescending { it.entryCount }
                     .take(SUGGESTIONS)
-                    .forEach { FilterChip(false, { chosen = chosen + it.name }, { Text(it.name) }) }
+                    .forEach { ChoiceChip(false, { chosen = chosen + it.name }, { Text(it.name) }) }
             }
             if (current.isNotEmpty()) {
                 Text(stringResource(R.string.remove_changes_balance, current.joinToString { it.first }))

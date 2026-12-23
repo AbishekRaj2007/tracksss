@@ -210,7 +210,10 @@ class PaymentRepository(private val db: TracksssDatabase) {
         paymentDao.repointDuplicates(paymentId, otherId)
         val other = paymentDao.get(otherId) ?: return@withTransaction
         val moveLoan = loans.countEntriesOf(paymentId) > 0 && loans.countEntriesOf(otherId) == 0
-        if (moveLoan) loans.moveEntriesOfPayment(paymentId, otherId)
+        if (moveLoan) {
+            loans.moveEntriesOfPayment(paymentId, otherId)
+            loans.moveSettlements(paymentId, otherId)
+        }
         paymentDao.update(
             other.copy(
                 category = other.category ?: payment.category,

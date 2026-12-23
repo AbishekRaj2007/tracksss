@@ -5,7 +5,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -36,10 +35,10 @@ fun DayDialog(day: LocalDate, allowed: (LocalDate) -> Boolean, onClose: () -> Un
     DatePickerDialog(
         onDismissRequest = onClose,
         confirmButton = {
-            TextButton(onClick = { state.selectedDateMillis?.let { onChoose(toDay(it)) } }) {
+            LinkButton(onClick = { state.selectedDateMillis?.let { onChoose(toDay(it)) } }) {
                 Text(stringResource(R.string.save))
             }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } }
+        dismissButton = { LinkButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } }
     ) { DatePicker(state) }
 }

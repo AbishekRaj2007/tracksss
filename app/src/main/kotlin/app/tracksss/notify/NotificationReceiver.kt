@@ -4,8 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import app.tracksss.TracksssApp
-import app.tracksss.core.parse.PaymentKind
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Handles the notification buttons that don't need to open the app. */
@@ -17,10 +15,7 @@ class NotificationReceiver : BroadcastReceiver() {
         app.scope.launch {
             try {
                 when (intent.action) {
-                    REPAID -> app.loans.questionFor(paymentId).first()?.let {
-                        app.loans.record(paymentId, PaymentKind.REPAYMENT, it.person.name)
-                    }
-
+                    REPAID -> app.loans.confirm(paymentId, intent.getLongExtra(Notifier.EXTRA_PERSON, 0))
                     NOT_REPAID -> app.loans.notARepayment(paymentId)
                 }
                 app.notifier.cancelPayment(paymentId)

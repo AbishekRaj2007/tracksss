@@ -145,6 +145,7 @@ class TracksssApp : Application() {
     /** Notifies about payments that were just found. Older ones, found by a late scan, are no longer news. */
     suspend fun announce(paymentIds: List<Long>) {
         if (paymentIds.isEmpty()) return
+        loans.autoSettle(paymentIds)
         val recent = System.currentTimeMillis() - NEWS_MILLIS
         val questions = loans.questions.first().associateBy { it.item.id }
         repository.payments.first()

@@ -13,10 +13,8 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +36,8 @@ import app.tracksss.core.parse.Direction
 import app.tracksss.core.parse.PaymentKind
 import app.tracksss.data.PaymentItem
 import app.tracksss.ui.ButtonText
+import app.tracksss.ui.LedgerField
+import app.tracksss.ui.LinkButton
 import app.tracksss.ui.categoryLabel
 import app.tracksss.ui.kindLabel
 import app.tracksss.ui.title
@@ -52,12 +52,12 @@ internal fun NameDialog(item: PaymentItem, onClose: () -> Unit, onSave: (String)
         title = { Text(stringResource(R.string.name_label)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true)
+                LedgerField(value = name, onValueChange = { name = it })
                 if (item.hasName) Text(stringResource(R.string.name_applies_to_all))
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(name) }) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } }
+        confirmButton = { LinkButton(onClick = { onSave(name) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { LinkButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } }
     )
 }
 
@@ -132,14 +132,14 @@ internal fun CategoryDialog(
                     label = { categoryLabel(it) },
                     action = {
                         if (it is OwnCategory) {
-                            TextButton(onClick = { changing = it }) { ButtonText(R.string.change, it.name) }
+                            LinkButton(onClick = { changing = it }) { ButtonText(R.string.change, it.name) }
                         }
                     }
                 ) { onSave(it, forEveryPayment) }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } },
-        dismissButton = { TextButton(onClick = { isAdding = true }) { Text(stringResource(R.string.category_add)) } }
+        confirmButton = { LinkButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { LinkButton(onClick = { isAdding = true }) { Text(stringResource(R.string.category_add)) } }
     )
 }
 
@@ -160,25 +160,24 @@ private fun CategoryNameDialog(
         title = { Text(stringResource(title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(
+                LedgerField(
                     value = typed,
                     onValueChange = { typed = it },
                     label = { Text(stringResource(R.string.category_name_hint)) },
-                    singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
                 )
                 if (onDelete != null) {
                     Text(stringResource(R.string.category_delete_note))
-                    TextButton(onClick = onDelete) { Text(stringResource(R.string.category_delete)) }
+                    LinkButton(onClick = onDelete) { Text(stringResource(R.string.category_delete)) }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = { clean?.let(onSave) }, enabled = clean != null && canSave(clean)) {
+            LinkButton(onClick = { clean?.let(onSave) }, enabled = clean != null && canSave(clean)) {
                 Text(stringResource(R.string.save))
             }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } }
+        dismissButton = { LinkButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } }
     )
 }
 
@@ -206,7 +205,7 @@ internal fun KindDialog(item: PaymentItem, onClose: () -> Unit, onSave: (Payment
                 if (item.hasName && bankKinds != null) Text(stringResource(R.string.kind_applies_to_all, item.title()))
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } }
+        confirmButton = { LinkButton(onClick = onClose) { Text(stringResource(R.string.cancel)) } }
     )
 }
 

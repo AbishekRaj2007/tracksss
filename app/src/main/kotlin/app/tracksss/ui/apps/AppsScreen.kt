@@ -13,10 +13,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Button
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +27,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.tracksss.R
+import app.tracksss.ui.ActionButton
+import app.tracksss.ui.Initial
+import app.tracksss.ui.OutlineButton
 import app.tracksss.ui.Panel
 import app.tracksss.ui.ScreenFrame
 import app.tracksss.ui.SectionTitle
@@ -70,7 +71,7 @@ fun AppsScreen(
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = padding) {
             item(key = "top") {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text(stringResource(R.string.apps_explanation))
+                    Text(stringResource(R.string.apps_explanation), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (!hasAccess) {
                         Panel {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -80,8 +81,10 @@ fun AppsScreen(
                                 )
                                 Text(stringResource(R.string.apps_access_steps))
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Button(onClick = onOpenAccess) { Text(stringResource(R.string.apps_open_access)) }
-                                    OutlinedButton(onClick = onOpenAppInfo) {
+                                    ActionButton(onClick = onOpenAccess) {
+                                        Text(stringResource(R.string.apps_open_access))
+                                    }
+                                    OutlineButton(onClick = onOpenAppInfo) {
                                         Text(stringResource(R.string.apps_open_info))
                                     }
                                 }
@@ -107,6 +110,7 @@ private fun LazyListScope.appList(
     items(apps, key = { it.packageName }) { app ->
         val on = app.packageName in allowed
         ListItem(
+            leadingContent = { Initial(app.name) },
             trailingContent = { Switch(checked = on, onCheckedChange = null) },
             modifier = Modifier.toggleable(on, role = Role.Switch) { onAllow(app.packageName, it) }
         ) { Text(app.name) }

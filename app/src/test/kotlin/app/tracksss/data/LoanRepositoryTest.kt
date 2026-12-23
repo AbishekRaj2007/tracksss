@@ -175,4 +175,104 @@ class LoanRepositoryTest {
         assertEquals(mapOf("Ravi" to 500L), balances())
         assertEquals(PaymentKind.LENT, payments.payments.first().single().kind)
     }
+
+    @Test
+    fun shortNamesAndAliasesRecheckHistoryWithoutDoubleCounting() = runTest {
+        val bill = paid(100, "CAFE")
+        val full = got(40, "DEV ANAND")
+        val partial = got(15, "TESTSENDER")
+        loans.split(bill, listOf("Anand" to Money(4000), "Jay" to Money(2500)))
+        val anand = loans.people.first().first { it.name == "Anand" }
+        assertEquals(listOf(full to "Anand"), questions())
+        assertTrue(loans.addAlias(anand.id, "TestSender"))
+        assertEquals(listOf(partial to "Anand", full to "Anand"), questions())
+        assertTrue(loans.confirm(partial, anand.id))
+        assertTrue(!loans.confirm(partial, anand.id))
+        assertTrue(!loans.confirm(full, anand.id))
+        val rest = got(25, "TESTSENDER")
+        assertEquals(listOf(rest to "Anand"), questions())
+        assertTrue(loans.confirm(rest, anand.id, bill))
+        assertEquals(mapOf("Anand" to 0L, "Jay" to 25L), balances())
+    }
+
+    @Test
+    fun trustRequiresExplicitOptInAndOnlyAppliesToNewExactCredits() = runTest {
+        loans.split(paid(90, "CAFE"), listOf("Anand" to Money(4000)))
+        val person = loans.people.first().single()
+        loans.addAlias(person.id, "TestSender")
+        val previous = got(40, "TESTSENDER")
+        loans.autoSettle(listOf(previous))
+        assertEquals(40L, balances()["Anand"])
+        loans.trust(loans.aliases.first().single(), clock)
+        loans.autoSettle(listOf(previous))
+        loans.autoSettle(listOf(got(10, "TESTSENDER")))
+        loans.autoSettle(listOf(got(40, "DEV ANAND")))
+        assertEquals(40L, balances()["Anand"])
+        loans.autoSettle(listOf(got(40, "TESTSENDER")))
+        assertEquals(0L, balances()["Anand"])
+    }
+
+    @Test
+    fun splitCashAndManualBankLinkOnlyAffectTheChosenShare() = runTest {
+        val one = paid(100, "STORE")
+        val two = paid(80, "CAFE")
+        listOf(one, two).forEach { loans.split(it, listOf("Anand" to Money(4000))) }
+        val id = loans.people.first().single().id
+        assertTrue(loans.settleCash(id, two, Money(1500), ++clock))
+        assertTrue(!loans.settleCash(id, two, Money(2600), ++clock))
+        val incoming = got(25, "TESTSENDER")
+        assertTrue(loans.confirm(incoming, id, two))
+        assertEquals(mapOf(one to Money(4000)), openShares(db.loans().entriesFor(id)))
+        assertEquals(40L, balances()["Anand"])
+        val again = got(40, "TESTSENDER")
+        assertEquals(listOf(again to "Anand"), questions())
+    }
+
+    @Test
+    fun mergedIdentitiesRemainLinkedAndCannotBeTakenOver() = runTest {
+        loans.split(paid(100, "CAFE"), listOf("Anand" to Money(4000), "Dev Anand" to Money(2500)))
+        val people = loans.people.first().associateBy { it.name }
+        val anand = people.getValue("Anand")
+        val other = people.getValue("Dev Anand")
+        loans.addAlias(other.id, "TestSender")
+        assertTrue(!loans.addAlias(anand.id, "TestSender"))
+        loans.renamePerson(other.id, anand.name)
+        assertEquals(65L, balances()["Anand"])
+        assertEquals(setOf("DEV ANAND", "TESTSENDER"), loans.aliases.first().map { it.merchantKey }.toSet())
+        val received = got(25, "TESTSENDER")
+        assertEquals(listOf(received to "Anand"), questions())
+        loans.removeAlias(loans.aliases.first().single { it.merchantKey == "TESTSENDER" })
+        assertTrue(questions().isEmpty())
+    }
+
+    @Test
+    fun exactHandlesAndHistoricalImportsStaySeparate() = runTest {
+        val bill = paid(100, "CAFE")
+        loans.split(bill, listOf("Dee" to Money(4000)))
+        val id = loans.people.first().single().id
+        loans.addAlias(id, "d.123@bank")
+        loans.trust(loans.aliases.first().single(), clock)
+        got(40, "d.123@other")
+        assertTrue(questions().isEmpty())
+        val incoming = got(40, "d.123@bank")
+        val row = db.payments().get(incoming)!!
+        db.payments().update(row.copy(origin = PaymentOrigin.IMPORT))
+        loans.autoSettle(listOf(incoming))
+        assertEquals(listOf(incoming to "Dee"), questions())
+        db.payments().update(row.copy(possibleDuplicateOf = bill))
+        assertTrue(!loans.confirm(incoming, id))
+        assertTrue(questions().isEmpty())
+        assertEquals(40L, balances()["Dee"])
+    }
+
+    @Test
+    fun renamingKeepsTheOldNameForFutureSplits() = runTest {
+        loans.split(paid(90, "SHOP"), listOf("Mira Rao" to Money(4000)))
+        val id = loans.people.first().single().id
+        loans.renamePerson(id, "M")
+        loans.split(paid(90, "SHOP"), listOf("Mira Rao" to Money(2000)))
+        assertEquals(mapOf("M" to 60L), balances())
+        val incoming = got(60, "MIRA RAO")
+        assertEquals(listOf(incoming to "M"), questions())
+    }
 }

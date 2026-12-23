@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,10 +50,13 @@ import app.tracksss.core.ledger.monthlyTotals
 import app.tracksss.core.ledger.totalsBefore
 import app.tracksss.data.PaymentItem
 import app.tracksss.ui.CategoryBar
+import app.tracksss.ui.EmptyPanel
 import app.tracksss.ui.FilterMenu
+import app.tracksss.ui.LedgerColors
 import app.tracksss.ui.Panel
 import app.tracksss.ui.ScreenFrame
 import app.tracksss.ui.SectionTitle
+import app.tracksss.ui.SummaryPanel
 import app.tracksss.ui.categoryLabel
 import app.tracksss.ui.label
 import app.tracksss.ui.localTime
@@ -85,7 +87,7 @@ fun TrendsScreen(payments: List<PaymentItem>, firstMonth: YearMonth, tabs: @Comp
     ScreenFrame(stringResource(R.string.trends_title), tabs = tabs) { padding ->
         val shown = months.find { it.month == chosenMonth } ?: months.lastOrNull()
         if (shown == null) {
-            Text(stringResource(R.string.trends_empty), Modifier.padding(padding).padding(16.dp))
+            Box(Modifier.padding(padding)) { EmptyPanel(stringResource(R.string.trends_empty), R.drawable.ic_trends) }
             return@ScreenFrame
         }
         val before = remember(items, shown.month) { totalsBefore(items, shown.month, now) }
@@ -97,7 +99,7 @@ fun TrendsScreen(payments: List<PaymentItem>, firstMonth: YearMonth, tabs: @Comp
         val largest = categories.maxOfOrNull { it.second.paise } ?: 0
         LazyColumn(modifier = Modifier.fillMaxSize(), state = listState, contentPadding = padding) {
             item(key = "top") {
-                Panel(Modifier.padding(panelPadding)) {
+                SummaryPanel(Modifier.padding(panelPadding)) {
                     CategoryChoice(months.flatMap { it.totals.byCategory.keys }.distinct(), only) { only = it }
                     Column(
                         modifier = Modifier.padding(horizontal = 16.dp).semantics(mergeDescendants = true) {},
@@ -114,7 +116,14 @@ fun TrendsScreen(payments: List<PaymentItem>, firstMonth: YearMonth, tabs: @Comp
                                 )
                             )
                         }
-                        if (only == null) Text(stringResource(R.string.trend_received, shown.totals.received.rupees()))
+                        if (only ==
+                            null
+                        ) {
+                            Text(
+                                stringResource(R.string.trend_received, shown.totals.received.rupees()),
+                                color = LedgerColors.received
+                            )
+                        }
                     }
                     MonthBars(months.map { it.month to it.totals.amount() }, shown.month) { chosenMonth = it }
                 }
@@ -200,11 +209,14 @@ private fun MonthBars(months: List<Pair<YearMonth, Money>>, chosen: YearMonth, o
         BoxWithConstraints {
             // Grows with the text, so a year under a bar never breaks in two.
             val textWidth = with(LocalDensity.current) { MaterialTheme.typography.labelMedium.fontSize.toDp() * 3 }
-            val slot = maxOf(MIN_SLOT, textWidth, maxWidth / months.size)
+            // Fit whole months so the first visible label is readable on opening.
+            val visible = (maxWidth / maxOf(MIN_SLOT, textWidth)).toInt().coerceIn(1, months.size)
+            val slot = maxWidth / visible
             // Reversed, so it opens at the latest month.
             Row(modifier = Modifier.horizontalScroll(rememberScrollState(), reverseScrolling = true)) {
                 months.forEach { (month, amount) ->
                     val description = stringResource(R.string.trend_month, month.label(), amount.rupees())
+                    val colors = MaterialTheme.colorScheme
                     val isChosen = month == chosen
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -221,6 +233,7 @@ private fun MonthBars(months: List<Pair<YearMonth, Money>>, chosen: YearMonth, o
                         Text(
                             month.format(DateTimeFormatter.ofPattern(if (showYear) "LLL\nyyyy" else "LLL")),
                             style = MaterialTheme.typography.labelMedium,
+                            color = if (isChosen) colors.primary else colors.onSurfaceVariant,
                             fontWeight = if (isChosen) FontWeight.Bold else null,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(vertical = 8.dp).clearAndSetSemantics {}
@@ -240,8 +253,8 @@ private fun Bar(share: Float, isChosen: Boolean) {
             .width(24.dp)
             .fillMaxHeight(share.coerceAtLeast(MIN_SHARE))
             .background(
-                if (isChosen) colors.primary else colors.outline,
-                RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
+                if (isChosen) colors.primary else LedgerColors.transfer.copy(alpha = 0.58f),
+                MaterialTheme.shapes.small
             )
     )
 }

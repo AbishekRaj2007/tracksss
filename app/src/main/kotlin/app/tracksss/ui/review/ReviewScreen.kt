@@ -10,11 +10,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,14 +22,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.tracksss.R
 import app.tracksss.core.Money
+import app.tracksss.core.ledger.owedAfter
 import app.tracksss.core.parse.Direction
 import app.tracksss.core.parse.ReviewReason
 import app.tracksss.data.AlertEntity
 import app.tracksss.data.PaymentItem
 import app.tracksss.data.RepaymentQuestion
+import app.tracksss.ui.ActionButton
 import app.tracksss.ui.AmountField
+import app.tracksss.ui.EmptyPanel
+import app.tracksss.ui.LinkButton
+import app.tracksss.ui.OutlineButton
 import app.tracksss.ui.Panel
 import app.tracksss.ui.ScreenFrame
+import app.tracksss.ui.amountColor
 import app.tracksss.ui.dateAndTime
 import app.tracksss.ui.panelPadding
 import app.tracksss.ui.parseAmount
@@ -59,7 +62,7 @@ fun ReviewScreen(
     ScreenFrame(stringResource(R.string.review_title), onBack) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize().imePadding(), contentPadding = padding) {
             if (alerts.isEmpty() && pairs.isEmpty() && questions.isEmpty()) {
-                item { Text(stringResource(R.string.review_empty), modifier = Modifier.padding(16.dp)) }
+                item { EmptyPanel(stringResource(R.string.review_empty), R.drawable.ic_list) }
             }
             items(questions, key = { "repaid-${it.item.id}" }) {
                 PossibleRepayment(it, { onRepaid(it) }, { onNotRepaid(it.item.id) })
@@ -94,22 +97,33 @@ private fun Answers(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun PossibleRepayment(question: RepaymentQuestion, onYes: () -> Unit, onNo: () -> Unit) {
-    val payment = question.item.payment
+private fun ReviewPayment(item: PaymentItem) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(item.payment.signedAmount(), color = item.amountColor(), style = MaterialTheme.typography.titleLarge)
+        Text(
+            stringResource(R.string.time_and_detail, item.title(), dateAndTime(item.payment.occurredAt)),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+internal fun PossibleRepayment(question: RepaymentQuestion, onYes: () -> Unit, onNo: () -> Unit) {
     ReviewCard {
         Text(stringResource(R.string.repayment_question), style = MaterialTheme.typography.titleMedium)
-        Text(
-            stringResource(
-                R.string.duplicate_line,
-                payment.signedAmount(),
-                question.item.title(),
-                dateAndTime(payment.occurredAt)
-            )
-        )
+        ReviewPayment(question.item)
         Text(question.person.summary())
+        val payment = question.item.payment
+        val remaining = question.person.balance + owedAfter(payment.direction, payment.amount)
+        val result = question.person.copy(balance = remaining)
+        Text(
+            stringResource(R.string.balance_left, result.summary()),
+            color = MaterialTheme.colorScheme.primary
+        )
         Answers {
-            Button(onClick = onYes) { Text(stringResource(R.string.yes)) }
-            OutlinedButton(onClick = onNo) { Text(stringResource(R.string.no)) }
+            ActionButton(onClick = onYes) { Text(stringResource(R.string.confirm_repayment)) }
+            OutlineButton(onClick = onNo) { Text(stringResource(R.string.not_repayment)) }
         }
     }
 }
@@ -118,19 +132,11 @@ private fun PossibleRepayment(question: RepaymentQuestion, onYes: () -> Unit, on
 private fun PossibleDuplicate(payment: PaymentItem, other: PaymentItem, onSame: () -> Unit, onDifferent: () -> Unit) {
     ReviewCard {
         Text(stringResource(R.string.duplicate_question), style = MaterialTheme.typography.titleMedium)
-        listOf(other, payment).forEach {
-            Text(
-                stringResource(
-                    R.string.duplicate_line,
-                    it.payment.signedAmount(),
-                    it.title(),
-                    dateAndTime(it.payment.occurredAt)
-                )
-            )
-        }
+        ReviewPayment(other)
+        ReviewPayment(payment)
         Answers {
-            Button(onClick = onSame) { Text(stringResource(R.string.duplicate_same)) }
-            OutlinedButton(onClick = onDifferent) { Text(stringResource(R.string.duplicate_different)) }
+            ActionButton(onClick = onSame) { Text(stringResource(R.string.duplicate_same)) }
+            OutlineButton(onClick = onDifferent) { Text(stringResource(R.string.duplicate_different)) }
         }
     }
 }
@@ -154,13 +160,13 @@ private fun UnclearAlert(alert: AlertEntity, onResolve: (Money, Direction) -> Un
         Text(alert.body)
         AmountField(text, { text = it }, R.string.amount_label)
         Answers {
-            Button(onClick = { amount?.let { onResolve(it, Direction.DEBIT) } }, enabled = amount != null) {
+            ActionButton(onClick = { amount?.let { onResolve(it, Direction.DEBIT) } }, enabled = amount != null) {
                 Text(stringResource(R.string.money_out))
             }
-            Button(onClick = { amount?.let { onResolve(it, Direction.CREDIT) } }, enabled = amount != null) {
+            ActionButton(onClick = { amount?.let { onResolve(it, Direction.CREDIT) } }, enabled = amount != null) {
                 Text(stringResource(R.string.money_in))
             }
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.not_a_payment)) }
+            LinkButton(onClick = onDismiss) { Text(stringResource(R.string.not_a_payment)) }
         }
     }
 }

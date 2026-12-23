@@ -6,11 +6,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,10 +25,15 @@ import app.tracksss.data.PaymentItem
 import app.tracksss.data.PersonBalance
 import app.tracksss.ui.AmountField
 import app.tracksss.ui.AmountHeader
+import app.tracksss.ui.ChoiceChip
 import app.tracksss.ui.DayDialog
 import app.tracksss.ui.FormColumn
+import app.tracksss.ui.LedgerField
+import app.tracksss.ui.LinkButton
 import app.tracksss.ui.MainButton
+import app.tracksss.ui.OutlineButton
 import app.tracksss.ui.ScreenFrame
+import app.tracksss.ui.amountColor
 import app.tracksss.ui.dayName
 import app.tracksss.ui.kindLabel
 import app.tracksss.ui.parseAmount
@@ -86,13 +87,13 @@ fun LoanScreen(
     ScreenFrame(stringResource(R.string.loans_title), onBack) { padding ->
         FormColumn(padding) {
             if (item != null) {
-                AmountHeader(item.payment.signedAmount(), item.title())
+                AmountHeader(item.payment.signedAmount(), item.title(), tint = item.amountColor())
             } else {
                 AmountField(amountText, { amountText = it }, R.string.amount_label)
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 choices.forEach { (choice, way) ->
-                    FilterChip(
+                    ChoiceChip(
                         selected = kind == choice && direction == way,
                         onClick = {
                             kind = choice
@@ -102,17 +103,16 @@ fun LoanScreen(
                     )
                 }
             }
-            OutlinedTextField(
+            LedgerField(
                 value = person,
                 onValueChange = { person = it },
                 label = { Text(stringResource(R.string.person_hint)) },
-                singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 modifier = Modifier.fillMaxWidth()
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 people.sortedByDescending { it.entryCount }.take(SUGGESTIONS).forEach {
-                    FilterChip(
+                    ChoiceChip(
                         selected = it.name.equals(person.trim(), ignoreCase = true),
                         onClick = { person = it.name },
                         label = { Text(it.name) }
@@ -120,12 +120,12 @@ fun LoanScreen(
                 }
             }
             if (kind != PaymentKind.REPAYMENT) {
-                OutlinedButton(onClick = { pickDay = true }) {
+                OutlineButton(onClick = { pickDay = true }) {
                     val day = dueOn?.let { dayName(LocalDate.ofEpochDay(it)) }
                     Text(day?.let { stringResource(R.string.due_date, it) } ?: stringResource(R.string.due_date_none))
                 }
                 if (dueOn != null) {
-                    TextButton(onClick = { dueOn = null }) { Text(stringResource(R.string.due_date_clear)) }
+                    LinkButton(onClick = { dueOn = null }) { Text(stringResource(R.string.due_date_clear)) }
                 }
             }
             MainButton(

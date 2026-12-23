@@ -1,5 +1,6 @@
 package app.tracksss.ui
 
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -11,12 +12,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import app.tracksss.R
 import app.tracksss.core.Money
 import app.tracksss.core.parse.Direction
 import app.tracksss.core.parse.PaymentKind
 import app.tracksss.data.LoanRepository
 import app.tracksss.data.PaymentFilter
 import app.tracksss.data.PaymentRepository
+import app.tracksss.data.RepaymentQuestion
+import app.tracksss.data.byIdentity
+import app.tracksss.data.canRepay
+import app.tracksss.data.linked
+import app.tracksss.data.openShares
 import app.tracksss.ingest.ScanProgress
 import app.tracksss.ui.apps.AppsScreen
 import app.tracksss.ui.cash.AddCashScreen
@@ -24,11 +32,13 @@ import app.tracksss.ui.detail.OwnCategories
 import app.tracksss.ui.detail.PaymentDetailScreen
 import app.tracksss.ui.detail.PersonShare
 import app.tracksss.ui.home.HomeScreen
+import app.tracksss.ui.loans.Identities
 import app.tracksss.ui.loans.LoanDetails
 import app.tracksss.ui.loans.LoanScreen
 import app.tracksss.ui.loans.PeopleScreen
 import app.tracksss.ui.loans.PersonScreen
 import app.tracksss.ui.payments.PaymentsScreen
+import app.tracksss.ui.review.PossibleRepayment
 import app.tracksss.ui.review.ReviewScreen
 import app.tracksss.ui.settings.SettingsControls
 import app.tracksss.ui.settings.SettingsScreen
@@ -37,10 +47,12 @@ import app.tracksss.ui.split.SplitScreen
 import app.tracksss.ui.trends.TrendsScreen
 import java.time.YearMonth
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class SmsAccess { NOT_ASKED, BLOCKED, ALLOWED }
 
@@ -115,6 +127,8 @@ fun TracksssUi(
     val unclearAlerts by repository.unclearAlerts.collectAsState(initial = emptyList())
     val people by loans.people.collectAsState(initial = emptyList())
     val loanEntries by loans.entries.collectAsState(initial = emptyList())
+    val aliases by loans.aliases.collectAsState(initial = emptyList())
+    val context = LocalContext.current.applicationContext
     val questions by loans.questions.collectAsState(initial = emptyList())
     val request by requested.collectAsState()
     val access by smsAccess.collectAsState()
@@ -138,6 +152,26 @@ fun TracksssUi(
         val target = listOf(Screen.HOME, tab.screen).distinct()
         (screens - target.toSet()).forEach(savedScreens::removeState)
         screens = target
+    }
+
+    fun submit(action: suspend () -> Boolean) {
+        scope.launch {
+            if (!action()) {
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(context, R.string.check_changed, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    fun confirm(question: RepaymentQuestion) {
+        val id = question.item.id
+        submit { loans.confirm(id, question.person.id).also { if (it) onPaymentSeen(id) } }
+    }
+
+    fun decline(id: Long) {
+        onPaymentSeen(id)
+        scope.launch { loans.notARepayment(id) }
     }
 
     fun openPayment(id: Long) {
@@ -165,7 +199,10 @@ fun TracksssUi(
         .groupBy { it.entry.personId }
         .mapNotNull { (id, entries) ->
             val person = people.find { it.id == id } ?: return@mapNotNull null
-            PersonShare(id, person.name, entries.fold(Money(0)) { sum, it -> sum + Money(it.entry.amountPaise) })
+            val history = loanEntries.filter { it.entry.personId == id }.map { it.entry }
+            val remaining = openShares(history)[paymentId] ?: Money(0)
+            val amount = entries.fold(Money(0)) { sum, it -> sum + Money(it.entry.amountPaise) }
+            PersonShare(id, person.name, amount, remaining)
         }
 
     fun openPerson(id: Long) {
@@ -282,7 +319,42 @@ fun TracksssUi(
                 Screen.DETAIL -> {
                     val alerts by remember(paymentId) { repository.alertsFor(paymentId) }
                         .collectAsState(initial = emptyList())
+                    val splitId = paymentId
+                    val byKey = remember(aliases) { aliases.byIdentity() }
+                    val disputed =
+                        remember(payments) { payments.orEmpty().mapNotNull { it.payment.possibleDuplicateOf }.toSet() }
+                    val source = payments?.find { it.id == splitId }
                     PaymentDetailScreen(
+                        repayment = {
+                            questions.find { it.item.id == splitId }?.let { q ->
+                                PossibleRepayment(q, { confirm(q) }, { decline(q.item.id) })
+                            }
+                        },
+                        candidates = { share ->
+                            val person = people.find { it.id == share.id }
+                            if (person == null || source == null || share.remaining.paise == 0L) {
+                                emptyList()
+                            } else {
+                                payments.orEmpty().filter { candidate ->
+                                    val p = candidate.payment
+                                    val owner = byKey.linked(p.counterparty)
+                                    p.direction == Direction.CREDIT && p.occurredAt > source.payment.occurredAt &&
+                                        p.amountPaise <= share.remaining.paise && candidate.canRepay(person) &&
+                                        candidate.id !in disputed && (owner == null || owner.personId == share.id)
+                                }.sortedByDescending { candidate ->
+                                    questions.any { it.person.id == share.id && it.item.id == candidate.id }
+                                }
+                            }
+                        },
+                        onSettle = { share, amount, bankId ->
+                            submit {
+                                if (bankId == null) {
+                                    loans.settleCash(share.id, splitId, amount, System.currentTimeMillis())
+                                } else {
+                                    loans.confirm(bankId, share.id, splitId).also { if (it) onPaymentSeen(bankId) }
+                                }
+                            }
+                        },
                         item = payments?.find { it.id == paymentId },
                         alerts = alerts,
                         onBack = ::back,
@@ -315,14 +387,8 @@ fun TracksssUi(
                     onDismiss = { change { dismiss(it) } },
                     onSame = { change { confirmSame(it) } },
                     onDifferent = { change { confirmDifferent(it) } },
-                    onRepaid = {
-                        onPaymentSeen(it.item.id)
-                        scope.launch { loans.record(it.item.id, PaymentKind.REPAYMENT, it.person.name) }
-                    },
-                    onNotRepaid = {
-                        onPaymentSeen(it)
-                        scope.launch { loans.notARepayment(it) }
-                    }
+                    onRepaid = ::confirm,
+                    onNotRepaid = ::decline
                 )
 
                 Screen.LOAN -> {
@@ -380,13 +446,47 @@ fun TracksssUi(
                     }
                 )
 
-                Screen.PERSON -> PersonScreen(
-                    person = people.find { it.id == personId },
-                    entries = loanEntries.filter { it.entry.personId == personId },
-                    onBack = ::back,
-                    onOpenPayment = ::openPayment,
-                    onRename = { name -> scope.launch { personId = loans.renamePerson(personId, name) } }
-                )
+                Screen.PERSON -> {
+                    val id = personId
+                    val person = people.find { it.id == id }
+                    val senders = remember(payments, aliases) {
+                        val linked = aliases.byIdentity()
+                        payments.orEmpty().asSequence()
+                            .filter { it.payment.direction == Direction.CREDIT && it.kind == PaymentKind.NORMAL }
+                            .mapNotNull { it.payment.counterparty }
+                            .filter { linked.linked(it) == null }
+                            .distinct().take(8).toList()
+                    }
+                    PersonScreen(
+                        person = person,
+                        entries = loanEntries.filter { it.entry.personId == id },
+                        aliases = aliases,
+                        people = people,
+                        onBack = ::back,
+                        onOpenPayment = ::openPayment,
+                        onRename = { name -> scope.launch { personId = loans.renamePerson(id, name) } }
+                    ) { merge ->
+                        if (person != null) {
+                            Identities(
+                                person,
+                                people,
+                                aliases,
+                                senders,
+                                onAdd = { name -> submit { loans.addAlias(id, name) } },
+                                onRemove = { scope.launch { loans.removeAlias(it) } },
+                                onTrust = { alias, enabled ->
+                                    scope.launch {
+                                        loans.trust(alias, if (enabled) System.currentTimeMillis() else null)
+                                    }
+                                },
+                                onMerge = merge
+                            )
+                            questions.filter { it.person.id == id }.forEach { question ->
+                                PossibleRepayment(question, { confirm(question) }, { decline(question.item.id) })
+                            }
+                        }
+                    }
+                }
 
                 Screen.ADD_CASH -> AddCashScreen(
                     ownCategories = ownCategories,

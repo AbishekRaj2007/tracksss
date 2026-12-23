@@ -15,7 +15,6 @@
     <string name="allow_sms">Allow SMS access</string>
     <string name="open_settings">Open settings</string>
     <string name="importing">Reading your messages: %1$d of %2$d</string>
-    <string name="month_empty">Nothing recorded in this month.</string>
     <string name="payments_empty">No payments yet. They will appear here when your bank sends an alert.</string>
     <plurals name="needs_review">
         <item quantity="one">%d item needs your review</item>
@@ -43,7 +42,6 @@
     <string name="review_foreign">How much was this in rupees?</string>
     <string name="amount_label">Amount in ₹</string>
     <string name="duplicate_question">Is this the same payment?</string>
-    <string name="duplicate_line">%1$s · %2$s · %3$s</string>
     <string name="duplicate_same">Same payment</string>
     <string name="duplicate_different">Two payments</string>
 
@@ -56,6 +54,8 @@
     <string name="search_hint">Name, amount or reference</string>
     <string name="all_payments">Payments</string>
     <string name="nothing_found">No payments match.</string>
+    <string name="filter_month">Month</string>
+    <string name="filter_account">Account</string>
     <string name="any_month">Any month</string>
     <string name="any_category">Any category</string>
     <string name="any_account">Any account</string>
@@ -126,7 +126,7 @@
     <string name="loans_empty">Tap a payment and choose “I lent this”, or add a cash loan here.</string>
     <string name="person_label">Person</string>
     <string name="person_hint">Name of the person</string>
-    <string name="person_join">If the name is already in your list, the two are joined.</string>
+    <string name="person_join">Use a short name. The current name stays linked. Choosing an existing name opens a merge preview.</string>
     <string name="i_lent_this">I lent this</string>
     <string name="i_borrowed_this">I borrowed this</string>
     <string name="add_cash_loan">Add cash loan</string>
@@ -233,4 +233,43 @@
     <string name="csv_account">Account ending</string>
     <string name="csv_reference">Reference</string>
     <string name="csv_cash">Cash</string>
+    <string name="received">Received</string>
+    <string name="range_day">1D</string>
+    <string name="range_week">1W</string>
+    <string name="range_month">1M</string>
+    <string name="range_quarter">3M</string>
+    <string name="range_year">1Y</string>
+    <string name="range_all">ALL</string>
+    <string name="period_empty">No payments in this period.</string>
+    <string name="category_month">Categories · %s</string>
+    <string name="invalid_entry">Check the value entered.</string>
+
+    <string name="identities">Linked names</string>
+    <string name="alias_hint">Use %s for splits. Add the name or UPI ID from a bank alert to find past and future repayments.</string>
+    <string name="ask_first">Ask first</string>
+    <string name="auto_exact">Auto · exact amount</string>
+    <string name="add_alias">Add alias</string>
+    <string name="merge_people">Merge people</string>
+    <string name="bank_identity">Bank name or UPI ID</string>
+    <string name="alias_taken">Already linked to %s</string>
+    <string name="recent_senders">Recent senders</string>
+    <string name="trust_explanation">By default you confirm each repayment. If you enable automatic settlement, new incoming payments from this exact identity that match the full amount %s owes will settle it without asking. Use this only for a unique, trusted sender. Older and partial payments still need confirmation.</string>
+    <string name="unlink">Remove alias</string>
+    <string name="enable_auto">Enable automatic settlement</string>
+    <string name="merge_choose">Choose the profile to keep for %s. You can review the combined balance first.</string>
+    <plurals name="merge_warning">
+        <item quantity="one">Keep %1$s with %2$d entry and all linked names. This merge cannot be undone.</item>
+        <item quantity="other">Keep %1$s with %2$d entries and all linked names. This merge cannot be undone.</item>
+    </plurals>
+    <string name="mark_paid">Mark as paid · %s due</string>
+    <string name="bank_payment">UPI or bank</string>
+    <string name="max_share">Enter an amount up to %s.</string>
+    <string name="no_candidates">No unused incoming payments fit this share after the split.</string>
+    <string name="pick_payment">Select the transfer you received. Confirming links this sender to the person.</string>
+    <string name="split_left">Share remaining · %s</string>
+    <string name="balance_left">After payment · %s</string>
+    <string name="confirm_repayment">Confirm repayment</string>
+    <string name="not_repayment">Not a repayment</string>
+    <string name="check_changed">Could not save. Check the latest balance and linked names.</string>
+    <string name="repayment_saved">Recorded as a repayment. Tap to review.</string>
 </resources>

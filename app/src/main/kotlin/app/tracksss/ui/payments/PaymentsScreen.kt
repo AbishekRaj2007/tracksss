@@ -1,16 +1,15 @@
 package app.tracksss.ui.payments
 
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -24,7 +23,9 @@ import app.tracksss.core.categorise.OwnCategory
 import app.tracksss.data.PaymentFilter
 import app.tracksss.data.PaymentItem
 import app.tracksss.data.monthOf
+import app.tracksss.ui.EmptyPanel
 import app.tracksss.ui.FilterMenu
+import app.tracksss.ui.LedgerField
 import app.tracksss.ui.ScreenFrame
 import app.tracksss.ui.categoryLabel
 import app.tracksss.ui.label
@@ -42,18 +43,22 @@ fun PaymentsScreen(
     ScreenFrame(stringResource(R.string.all_payments), tabs = tabs) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize().imePadding(), contentPadding = padding) {
             item(key = "search") {
-                OutlinedTextField(
+                LedgerField(
                     value = filter.text,
                     onValueChange = { onFilter(filter.copy(text = it)) },
-                    label = { Text(stringResource(R.string.search_hint)) },
+                    placeholder = { Text(stringResource(R.string.search_hint)) },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+                    ),
                     leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
-                    singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
                 )
             }
             item(key = "filters") { Filters(payments, ownCategories, filter, onFilter) }
             if (days.isEmpty()) {
-                item(key = "empty") { Text(stringResource(R.string.nothing_found), Modifier.padding(16.dp)) }
+                item(key = "empty") { EmptyPanel(stringResource(R.string.nothing_found), R.drawable.ic_search) }
             }
             paymentsByDay(days, onOpenPayment)
         }
@@ -69,13 +74,14 @@ private fun Filters(
 ) {
     val months = remember(payments) { payments.map { monthOf(it.payment.occurredAt) }.distinct() }
     val accounts = remember(payments) { payments.mapNotNull { it.payment.accountEnding }.distinct().sorted() }
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+    FlowRow(
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         FilterMenu(
             label = filter.month?.label(),
             anyLabel = stringResource(R.string.any_month),
+            prompt = stringResource(R.string.filter_month),
             onClear = { onFilter(filter.copy(month = null)) },
             options = months.map { it.label() to { onFilter(filter.copy(month = it)) } }
         )
@@ -86,6 +92,7 @@ private fun Filters(
         FilterMenu(
             label = if (filter.category != null || filter.onlyUncategorised) categoryLabel(filter.category) else null,
             anyLabel = stringResource(R.string.any_category),
+            prompt = stringResource(R.string.category_label),
             onClear = { onFilter(filter.copy(category = null, onlyUncategorised = false)) },
             options = listOf(uncategorised) + categories
         )
@@ -93,6 +100,7 @@ private fun Filters(
             FilterMenu(
                 label = filter.accountEnding?.let { stringResource(R.string.account_ending, it) },
                 anyLabel = stringResource(R.string.any_account),
+                prompt = stringResource(R.string.filter_account),
                 onClear = { onFilter(filter.copy(accountEnding = null)) },
                 options = accounts.map {
                     stringResource(R.string.account_ending, it) to { onFilter(filter.copy(accountEnding = it)) }

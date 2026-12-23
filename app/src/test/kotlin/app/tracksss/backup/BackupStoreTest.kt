@@ -108,6 +108,20 @@ class BackupStoreTest {
     }
 
     @Test
+    fun aliasesAndSplitRepaymentsSurviveRestore() = runTest {
+        old.fill()
+        val person = old.loans.people.first().single { it.name == "Priya" }
+        val bill = old.items().first { it.isSplit }
+        old.loans.addAlias(person.id, "Test Sender")
+        assertTrue(old.loans.settleCash(person.id, bill.id, Money(500), 1_767_700_000_002))
+        val new = Phone()
+        new.restore(old.store.create(emptySet(), 42))
+        assertEquals(old.db.loans().aliases(), new.db.loans().aliases())
+        assertEquals(old.balances(), new.balances())
+        assertEquals(bill.id, new.db.loans().entries().single { it.settlesPaymentId != null }.settlesPaymentId)
+    }
+
+    @Test
     fun `a restore replaces what was there`() = runTest {
         val file = backup()
         val new = Phone()

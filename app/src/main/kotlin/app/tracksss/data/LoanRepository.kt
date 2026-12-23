@@ -6,7 +6,6 @@ import app.tracksss.core.categorise.Category
 import app.tracksss.core.categorise.merchantKey
 import app.tracksss.core.ledger.BalanceChange
 import app.tracksss.core.ledger.balanceOf
-import app.tracksss.core.ledger.couldBeRepayment
 import app.tracksss.core.ledger.customShares
 import app.tracksss.core.ledger.mayBeSamePerson
 import app.tracksss.core.ledger.owedAfter
@@ -16,6 +15,7 @@ import app.tracksss.core.parse.PaymentKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
@@ -62,54 +62,129 @@ class LoanRepository(private val db: TracksssDatabase, payments: Flow<List<Payme
                 .sortedByDescending { it.entry.occurredAt }
         }.flowOn(Dispatchers.Default)
 
-    val questions: Flow<List<RepaymentQuestion>> =
-        combine(payments, people, loans.observeAliases()) { items, people, aliases ->
-            val owing = people.filter { it.balance.paise != 0L }
-            if (owing.isEmpty()) return@combine emptyList()
-            val personByKey = aliases.associate { it.merchantKey to it.personId }
-            items.mapNotNull { item -> question(item, owing, personByKey) }
-        }.flowOn(Dispatchers.Default)
+    val aliases = loans.observeAliases()
 
-    private fun question(item: PaymentItem, owing: List<PersonBalance>, personByKey: Map<String, Long>) = item.payment
-        .takeIf { item.kind == PaymentKind.NORMAL && item.entries.isEmpty() && it.origin != PaymentOrigin.MANUAL }
-        ?.takeIf { !it.notARepayment && it.counterparty != null }
-        ?.let { payment ->
-            val knownId = personByKey[merchantKey(payment.counterparty)]
-            val possible = owing.filter {
-                couldBeRepayment(payment.direction, it.balance) && payment.occurredAt > (it.since ?: Long.MAX_VALUE)
+    val questions: Flow<List<RepaymentQuestion>> =
+        combine(payments, people, aliases) { items, people, aliases ->
+            if (people.none { it.balance.paise != 0L }) return@combine emptyList()
+            val matcher = RepaymentMatcher(people, aliases.byIdentity())
+            val disputed = items.mapNotNull { it.payment.possibleDuplicateOf }.toSet()
+            items.mapNotNull { item ->
+                if (item.id in disputed) null else matcher.match(item)
             }
-            possible.find { it.id == knownId }
-                // A name already linked to someone is never matched to anyone else.
-                ?: possible.takeIf { knownId == null }?.singleOrNull {
-                    mayBeSamePerson(it.name, payment.counterparty) || mayBeSamePerson(it.name, item.name)
-                }
-        }?.let { RepaymentQuestion(item, it) }
+        }.flowOn(Dispatchers.Default)
 
     fun questionFor(paymentId: Long): Flow<RepaymentQuestion?> =
         questions.map { all -> all.find { it.item.id == paymentId } }
+
+    suspend fun addAlias(personId: Long, name: String): Boolean = db.withTransaction {
+        val key = identityKey(name) ?: return@withTransaction false
+        if (loans.person(personId) == null) return@withTransaction false
+        if (loans.people().any { it.id != personId && identityKey(it.name) == key }) return@withTransaction false
+        val old = loans.alias(key)
+        if (old != null && old.personId != personId) return@withTransaction false
+        loans.save(PersonAliasEntity(key, personId, name.trim(), old?.trustedSince))
+        true
+    }
+
+    suspend fun removeAlias(alias: PersonAliasEntity) = loans.unlink(alias.personId, alias.merchantKey)
+
+    suspend fun trust(alias: PersonAliasEntity, since: Long?) = db.withTransaction {
+        val current = loans.alias(alias.merchantKey) ?: return@withTransaction
+        if (current.personId == alias.personId) {
+            loans.save(current.copy(label = current.label ?: current.merchantKey, trustedSince = since))
+        }
+    }
+
+    /** Re-read the payment and balance under the write lock, including for stale notification actions. */
+    suspend fun confirm(paymentId: Long, personId: Long, splitId: Long? = null, automatic: Boolean = false): Boolean =
+        db.withTransaction {
+            val payment = paymentDao.get(paymentId) ?: return@withTransaction false
+            if (paymentDao.hasDuplicate(paymentId)) return@withTransaction false
+            val merchant = merchantKey(payment.counterparty)?.let { db.merchants().get(it) }
+            val merchants = if (merchant == null) emptyMap() else mapOf(merchant.merchantKey to merchant)
+            val entries = loans.entries()
+            val item = PaymentItem.from(payment, merchants, entries.filter { it.paymentId == paymentId })
+            val byPerson = entries.groupBy { it.personId }
+            val people = loans.people().map { balance(it, byPerson[it.id].orEmpty()) }
+            val person = people.find { it.id == personId } ?: return@withTransaction false
+            val aliases = loans.aliases().byIdentity()
+            if (!item.canRepay(person)) return@withTransaction false
+            val owner = aliases.linked(payment.counterparty)
+            if (owner != null && owner.personId != personId) return@withTransaction false
+            if (splitId != null) {
+                if (payment.direction != Direction.CREDIT) return@withTransaction false
+                val own = byPerson[personId].orEmpty()
+                val due = openShares(own)[splitId] ?: return@withTransaction false
+                val split = paymentDao.get(splitId) ?: return@withTransaction false
+                if (split.kind != PaymentKind.NORMAL || payment.occurredAt <= split.occurredAt ||
+                    payment.amountPaise > due.paise
+                ) {
+                    return@withTransaction false
+                }
+            } else if (RepaymentMatcher(people, aliases).match(item)?.person?.id != personId) {
+                return@withTransaction false
+            }
+            if (automatic) {
+                val trusted = owner?.trustedSince ?: return@withTransaction false
+                if (payment.direction != Direction.CREDIT || payment.amount != person.balance ||
+                    payment.occurredAt <= trusted || payment.origin != PaymentOrigin.AUTOMATIC ||
+                    owner.merchantKey != identityKey(payment.counterparty) ||
+                    payment.occurredAt <= (person.lastEntryAt ?: Long.MAX_VALUE)
+                ) {
+                    return@withTransaction false
+                }
+            }
+            record(paymentId, PaymentKind.REPAYMENT, person.name, settlesPaymentId = splitId) != null
+        }
+
+    /** Only the live ingestion path calls this. Old payments always require confirmation. */
+    suspend fun autoSettle(ids: List<Long>) {
+        if (ids.isEmpty() || loans.aliases().none { it.trustedSince != null }) return
+        val candidates = questions.first().filter { it.item.id in ids }
+        candidates.groupBy { it.person.id }.values.forEach { matches ->
+            matches.singleOrNull()?.let { confirm(it.item.id, it.person.id, automatic = true) }
+        }
+    }
+
+    suspend fun settleCash(personId: Long, splitId: Long, amount: Money, at: Long): Boolean = db.withTransaction {
+        val person = loans.person(personId) ?: return@withTransaction false
+        val split = paymentDao.get(splitId) ?: return@withTransaction false
+        val due = openShares(loans.entriesFor(personId))[splitId] ?: return@withTransaction false
+        if (split.kind != PaymentKind.NORMAL || at < split.occurredAt || amount.paise !in 1..due.paise) {
+            return@withTransaction false
+        }
+        recordCash(amount, Direction.CREDIT, PaymentKind.REPAYMENT, person.name, null, at, splitId) != null
+    }
 
     /**
      * Marks a payment as lent, borrowed or repaid, replacing anything recorded for it before.
      * Returns the entry, or null when the payment no longer exists.
      */
-    suspend fun record(paymentId: Long, kind: PaymentKind, personName: String, dueOn: Long? = null): Long? =
-        db.withTransaction {
-            val payment = paymentDao.get(paymentId) ?: return@withTransaction null
-            requireMatching(kind, payment.direction)
-            val person = findOrAdd(personName)
-            loans.deleteEntriesOf(paymentId)
-            paymentDao.update(payment.copy(kind = kind))
-            learnName(payment.counterparty, person, kind)
-            loans.insert(
-                LedgerEntryEntity(
-                    personId = person.id,
-                    paymentId = paymentId,
-                    amountPaise = owedAfter(payment.direction, payment.amount).paise,
-                    occurredAt = payment.occurredAt,
-                    dueOn = dueOn.takeIf { kind != PaymentKind.REPAYMENT }
-                )
+    suspend fun record(
+        paymentId: Long,
+        kind: PaymentKind,
+        personName: String,
+        dueOn: Long? = null,
+        settlesPaymentId: Long? = null
+    ): Long? = db.withTransaction {
+        val payment = paymentDao.get(paymentId) ?: return@withTransaction null
+        requireMatching(kind, payment.direction)
+        val person = findOrAdd(personName)
+        loans.deleteEntriesOf(paymentId)
+        paymentDao.update(payment.copy(kind = kind))
+        if (!payment.inCash) learnName(payment.counterparty, person, kind)
+        loans.insert(
+            LedgerEntryEntity(
+                personId = person.id,
+                paymentId = paymentId,
+                amountPaise = owedAfter(payment.direction, payment.amount).paise,
+                occurredAt = payment.occurredAt,
+                dueOn = dueOn.takeIf { kind != PaymentKind.REPAYMENT },
+                settlesPaymentId = settlesPaymentId
             )
-        }
+        )
+    }
 
     /** A loan or repayment in cash, which no alert reports. */
     suspend fun recordCash(
@@ -118,7 +193,8 @@ class LoanRepository(private val db: TracksssDatabase, payments: Flow<List<Payme
         kind: PaymentKind,
         personName: String,
         dueOn: Long?,
-        at: Long
+        at: Long,
+        settlesPaymentId: Long? = null
     ): Long? = db.withTransaction {
         val paymentId = paymentDao.insert(
             PaymentEntity(
@@ -133,7 +209,7 @@ class LoanRepository(private val db: TracksssDatabase, payments: Flow<List<Payme
                 inCash = true
             )
         )
-        record(paymentId, kind, personName, dueOn)
+        record(paymentId, kind, personName, dueOn, settlesPaymentId)
     }
 
     /**
@@ -195,11 +271,14 @@ class LoanRepository(private val db: TracksssDatabase, payments: Flow<List<Payme
         val newName = name.trim()
         val person = loans.person(personId) ?: return@withTransaction personId
         val existing = loans.personNamed(newName)
+        val owner = identityKey(newName)?.let { loans.alias(it) }?.personId
+        if (owner != null && owner != personId && owner != existing?.id) return@withTransaction personId
         when {
             newName.isEmpty() -> personId
 
             existing == null || existing.id == personId -> {
                 loans.update(person.copy(name = newName))
+                if (!person.name.equals(newName, ignoreCase = true)) addAlias(personId, person.name)
                 personId
             }
 
@@ -207,6 +286,7 @@ class LoanRepository(private val db: TracksssDatabase, payments: Flow<List<Payme
                 loans.moveEntriesOfPerson(personId, existing.id)
                 loans.moveAliases(personId, existing.id)
                 loans.deletePerson(personId)
+                addAlias(existing.id, person.name)
                 existing.id
             }
         }
@@ -226,7 +306,10 @@ class LoanRepository(private val db: TracksssDatabase, payments: Flow<List<Payme
     private suspend fun findOrAdd(name: String): PersonEntity {
         val trimmed = name.trim()
         require(trimmed.isNotEmpty())
-        return loans.personNamed(trimmed) ?: PersonEntity(name = trimmed).let { it.copy(id = loans.insert(it)) }
+        loans.personNamed(trimmed)?.let { return it }
+        val alias = identityKey(trimmed)?.let { loans.alias(it) }
+        if (alias != null) loans.person(alias.personId)?.let { return it }
+        return PersonEntity(name = trimmed).let { it.copy(id = loans.insert(it)) }
     }
 
     /**
@@ -234,9 +317,9 @@ class LoanRepository(private val db: TracksssDatabase, payments: Flow<List<Payme
      * is only trusted for a repayment.
      */
     private suspend fun learnName(counterparty: String?, person: PersonEntity, kind: PaymentKind) {
-        val key = merchantKey(counterparty) ?: return
+        val key = identityKey(counterparty) ?: return
         if (kind == PaymentKind.REPAYMENT || mayBeSamePerson(person.name, counterparty)) {
-            loans.save(PersonAliasEntity(key, person.id))
+            if (loans.alias(key) == null) addAlias(person.id, counterparty ?: return)
         }
     }
 

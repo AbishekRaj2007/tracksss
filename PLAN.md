@@ -178,7 +178,10 @@ These decide whether the totals can be trusted. Each one needs tests.
 - **Cash splits:** the whole amount comes out of "Cash", but only your share is spending.
 - **Net balance:** if Ravi owes 400 and you owe Ravi 150, show "Ravi owes 250" with details beneath.
 - **Part payments:** 200 returned on 500 leaves 300. Paying too much flips the balance.
-- **No assumptions:** a loan, split or repayment is recorded only after a tap.
+- Repayment suggestions check existing and new payments after a debt began. The default requires one tap.
+  An explicitly trusted alias can settle a new, exact incoming balance. Partial and historical matches still ask.
+- People can have short names and several linked bank names or UPI handles. Merges show the combined balance first.
+- A repayment selected from a split applies to that share. Other payments offset the oldest open amounts first.
 - **Editing:** changing or deleting a payment updates or removes its splits and balance entries in the
   same database transaction. If a repayment is already recorded against it, warn first.
 
@@ -197,8 +200,8 @@ phone's time zone.
 | `merchant` | merchantKey (one key for all spellings of a name), name?, category?, ownAccount |
 | `own_category` | name (ignoring capitals). Only the categories the user added; the built-in ones are a fixed list in code |
 | `person` | id, name |
-| `person_alias` | merchantKey (unique), personId |
-| `ledger_entry` | id, personId, paymentId, amountPaise (+ they owe you, − you owe them), occurredAt, dueOn? (a cash loan is a payment too; its kind says lent, borrowed or repayment) |
+| `person_alias` | merchantKey (unique), personId, label?, trustedSince? |
+| `ledger_entry` | id, personId, paymentId, amountPaise (+ they owe you, − you owe them), occurredAt, dueOn?, settlesPaymentId? (a cash loan is a payment too; its kind says lent, borrowed or repayment) |
 
 - `kind`: normal, lent, borrowed, repayment, refund, self-transfer, card-bill, atm.
 - `origin`: automatic, import, manual.
@@ -218,7 +221,7 @@ phone's time zone.
 |---|---|---|
 | Language | Kotlin | Direct access to SMS, notifications and background work |
 | UI | Jetpack Compose, Material 3 | Standard for new Android apps |
-| Look | One green accent on neutral greys, rounded panels, four bottom tabs | The month's spending comes first; green only means "tap here" or "money for you" |
+| Look | Near black, muted violet gradient and lavender controls, four bottom tabs | Home shows a time range and signed payments. Payment details use sage for incoming, clay for outgoing and steel blue for transfers. |
 | Database | Room (SQLite) | On-device, with tested migrations |
 | Background | WorkManager | Import and catch-up scans |
 | Settings | DataStore | Small preferences |

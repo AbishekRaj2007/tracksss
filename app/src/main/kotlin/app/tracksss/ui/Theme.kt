@@ -1,87 +1,108 @@
 package app.tracksss.ui
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
+import app.tracksss.core.parse.Direction
+import app.tracksss.core.parse.PaymentKind
+import app.tracksss.data.PaymentItem
 
-// One green, taken from the app's icon, on neutral greys. Green means "tap here" or "money for you", nothing else.
-private val lightColors = lightColorScheme(
-    primary = Color(0xFF0B6E4F),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFD5EDE2),
-    onPrimaryContainer = Color(0xFF00301F),
-    secondary = Color(0xFF4A6156),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFD5EDE2),
-    onSecondaryContainer = Color(0xFF00301F),
-    background = Color(0xFFF5F7F5),
-    onBackground = Color(0xFF181C1A),
-    surface = Color(0xFFF5F7F5),
-    onSurface = Color(0xFF181C1A),
-    surfaceVariant = Color(0xFFE6EAE7),
-    onSurfaceVariant = Color(0xFF515A54),
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color.White,
-    surfaceContainer = Color.White,
-    surfaceContainerHigh = Color.White,
-    surfaceContainerHighest = Color(0xFFE9EDEA),
-    outline = Color(0xFF7A837D),
-    outlineVariant = Color(0xFFDCE1DD)
-)
+private val ink = Color(0xFF121115)
+private val graphite = Color(0xFF1B1A20)
+private val slate = Color(0xFF27262F)
+private val ivory = Color(0xFFF5F3FA)
+private val ash = Color(0xFFAAA7B4)
+private val lavender = Color(0xFFB5A9E5)
+private val plum = Color(0xFF38324E)
+
+object LedgerColors {
+    val dusk = Color(0xFF514669)
+    val violet = Color(0xFF393255)
+    val selected = Color(0xFF7062A5)
+    val received = Color(0xFF8BBAA1)
+    val paid = Color(0xFFD39380)
+    val transfer = Color(0xFF92A9C5)
+
+    fun balance(paise: Long): Color = when {
+        paise > 0 -> received
+        paise < 0 -> paid
+        else -> transfer
+    }
+}
+
+fun PaymentItem.amountColor(): Color = when {
+    kind == PaymentKind.SELF_TRANSFER || kind == PaymentKind.REPAYMENT ||
+        kind == PaymentKind.CARD_BILL || paidByFriend -> LedgerColors.transfer
+
+    payment.direction == Direction.CREDIT -> LedgerColors.received
+
+    else -> LedgerColors.paid
+}
 
 private val darkColors = darkColorScheme(
-    primary = Color(0xFF7FD8B0),
-    onPrimary = Color(0xFF003825),
-    primaryContainer = Color(0xFF1D4636),
-    onPrimaryContainer = Color(0xFFC3F1DA),
-    secondary = Color(0xFFB2CCBF),
-    onSecondary = Color(0xFF1E352B),
-    secondaryContainer = Color(0xFF1D4636),
-    onSecondaryContainer = Color(0xFFC3F1DA),
-    background = Color(0xFF101412),
-    onBackground = Color(0xFFE2E6E2),
-    surface = Color(0xFF101412),
-    onSurface = Color(0xFFE2E6E2),
-    surfaceVariant = Color(0xFF2B322E),
-    onSurfaceVariant = Color(0xFFB3BCB6),
-    surfaceContainerLowest = Color(0xFF0B0F0D),
-    surfaceContainerLow = Color(0xFF1A1F1C),
-    surfaceContainer = Color(0xFF1A1F1C),
-    surfaceContainerHigh = Color(0xFF222825),
-    surfaceContainerHighest = Color(0xFF2B322E),
-    outline = Color(0xFF88918B),
-    outlineVariant = Color(0xFF333A36)
+    primary = lavender, onPrimary = ink, primaryContainer = plum, onPrimaryContainer = lavender,
+    inversePrimary = plum, surfaceTint = lavender,
+    secondary = lavender, onSecondary = ink, secondaryContainer = plum, onSecondaryContainer = lavender,
+    tertiary = LedgerColors.transfer, onTertiary = ink,
+    tertiaryContainer = Color(0xFF222F3C), onTertiaryContainer = LedgerColors.transfer,
+    error = LedgerColors.paid, onError = ink,
+    errorContainer = Color(0xFF422721), onErrorContainer = ivory,
+    background = ink, onBackground = ivory, surface = ink, onSurface = ivory,
+    inverseSurface = ivory, inverseOnSurface = ink,
+    surfaceVariant = slate, onSurfaceVariant = ash,
+    surfaceDim = ink, surfaceBright = slate,
+    surfaceContainerLowest = ink, surfaceContainerLow = graphite,
+    surfaceContainer = graphite, surfaceContainerHigh = slate, surfaceContainerHighest = slate,
+    outline = Color(0xFF797585), outlineVariant = Color(0xFF34323D)
 )
 
+// Use physical pixels for the visible edges, leaving type and touch targets density-aware.
+private const val EDGE_PX = 2f
+
+val edge: Dp
+    @Composable get() = with(LocalDensity.current) { EDGE_PX.toDp() }
+
+private val corner = RoundedCornerShape(EDGE_PX)
 private val shapes = Shapes(
-    extraSmall = RoundedCornerShape(12.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(20.dp)
+    extraSmall = corner,
+    small = corner,
+    medium = corner,
+    large = corner,
+    extraLarge = corner
+)
+
+private fun TextStyle.figure(size: Int) = copy(
+    fontWeight = FontWeight.SemiBold,
+    fontSize = size.sp,
+    lineHeight = (size + 8).sp,
+    letterSpacing = (-0.025).em,
+    fontFeatureSettings = "tnum"
 )
 
 private val typography = Typography().run {
     copy(
-        displaySmall = displaySmall.copy(fontWeight = FontWeight.SemiBold),
-        headlineSmall = headlineSmall.copy(fontWeight = FontWeight.SemiBold),
-        titleLarge = titleLarge.copy(fontWeight = FontWeight.SemiBold)
+        displaySmall = displaySmall.figure(38),
+        headlineSmall = headlineSmall.figure(26),
+        titleLarge = titleLarge.figure(22),
+        titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
+        titleSmall = titleSmall.copy(fontWeight = FontWeight.SemiBold, letterSpacing = 0.35.sp),
+        bodyLarge = bodyLarge.copy(letterSpacing = 0.sp),
+        bodyMedium = bodyMedium.copy(letterSpacing = 0.1.sp),
+        labelLarge = labelLarge.copy(fontWeight = FontWeight.SemiBold)
     )
 }
 
 @Composable
 fun TracksssTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = if (isSystemInDarkTheme()) darkColors else lightColors,
-        shapes = shapes,
-        typography = typography,
-        content = content
-    )
+    MaterialTheme(colorScheme = darkColors, shapes = shapes, typography = typography, content = content)
 }

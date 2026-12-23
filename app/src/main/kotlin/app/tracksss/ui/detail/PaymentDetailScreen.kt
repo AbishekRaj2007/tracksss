@@ -7,11 +7,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,11 +27,15 @@ import app.tracksss.data.AlertEntity
 import app.tracksss.data.PaymentItem
 import app.tracksss.data.PaymentOrigin
 import app.tracksss.data.isLoan
+import app.tracksss.ui.ActionButton
 import app.tracksss.ui.AmountHeader
 import app.tracksss.ui.ButtonText
 import app.tracksss.ui.FormColumn
+import app.tracksss.ui.LinkButton
+import app.tracksss.ui.OutlineButton
 import app.tracksss.ui.Panel
 import app.tracksss.ui.ScreenFrame
+import app.tracksss.ui.amountColor
 import app.tracksss.ui.categoryLabel
 import app.tracksss.ui.dateAndTime
 import app.tracksss.ui.kindLabel
@@ -46,7 +47,7 @@ import app.tracksss.ui.title
 private enum class Question { NAME, CATEGORY, KIND, UNDO_LOAN, REMOVE }
 
 /** A person this payment involves, and the part of it that is theirs. */
-data class PersonShare(val id: Long, val name: String, val amount: Money)
+data class PersonShare(val id: Long, val name: String, val amount: Money, val remaining: Money)
 
 /** @param item null while loading, and just after the payment was removed. */
 @Composable
@@ -63,7 +64,10 @@ fun PaymentDetailScreen(
     onOpenPerson: (Long) -> Unit,
     onSplit: () -> Unit,
     onSeparate: (Long) -> Unit,
-    onRemove: () -> Unit
+    onRemove: () -> Unit,
+    repayment: @Composable () -> Unit,
+    candidates: (PersonShare) -> List<PaymentItem>,
+    onSettle: (PersonShare, Money, Long?) -> Unit
 ) {
     var question by rememberSaveable { mutableStateOf<Question?>(null) }
 
@@ -76,6 +80,7 @@ fun PaymentDetailScreen(
         FormColumn(padding) {
             if (item != null) {
                 Summary(item)
+                repayment()
                 if (item.kind == PaymentKind.NORMAL && !item.paidByFriend) {
                     Actions(item, onSplit, onLoan, onUndoSplit = {
                         newKind = PaymentKind.NORMAL
@@ -96,19 +101,24 @@ fun PaymentDetailScreen(
                                 question = Question.KIND
                             }
                         }
-                        people.forEach {
+                        people.forEach { share ->
                             val label = if (item.paidByFriend) R.string.bill_who_paid else R.string.person_label
                             val value =
                                 if (item.isSplit) {
                                     stringResource(
                                         R.string.person_share,
-                                        it.name,
-                                        it.amount.rupees()
+                                        share.name,
+                                        share.amount.rupees()
                                     )
                                 } else {
-                                    it.name
+                                    share.name
                                 }
-                            Setting(label, value, R.string.open) { onOpenPerson(it.id) }
+                            Setting(label, value, R.string.open) { onOpenPerson(share.id) }
+                            if (item.isSplit) {
+                                Settlement(share, candidates(share)) { amount, bankId ->
+                                    onSettle(share, amount, bankId)
+                                }
+                            }
                         }
                     }
                 }
@@ -116,17 +126,16 @@ fun PaymentDetailScreen(
             alerts.forEach { alert ->
                 OriginalMessage(alert, onSeparate = { onSeparate(alert.id) }.takeIf { alerts.size > 1 })
             }
-            OutlinedButton(onClick = { question = Question.REMOVE }) {
+            OutlineButton(onClick = { question = Question.REMOVE }) {
                 Text(
                     stringResource(
-                        if (item?.payment?.origin ==
-                            PaymentOrigin.MANUAL
-                        ) {
+                        if (item?.payment?.origin == PaymentOrigin.MANUAL) {
                             R.string.remove
                         } else {
                             R.string.not_a_payment
                         }
-                    )
+                    ),
+                    color = MaterialTheme.colorScheme.error
                 )
             }
         }
@@ -164,14 +173,14 @@ fun PaymentDetailScreen(
             onDismissRequest = close,
             text = { Text(stringResource(R.string.remove_changes_balance, names)) },
             confirmButton = {
-                TextButton(
+                LinkButton(
                     onClick = {
                         onKind(newKind)
                         close()
                     }
                 ) { Text(stringResource(R.string.change)) }
             },
-            dismissButton = { TextButton(onClick = close) { Text(stringResource(R.string.cancel)) } }
+            dismissButton = { LinkButton(onClick = close) { Text(stringResource(R.string.cancel)) } }
         )
 
         Question.REMOVE -> AlertDialog(
@@ -180,8 +189,12 @@ fun PaymentDetailScreen(
                 val loan = if (people.isEmpty()) null else stringResource(R.string.remove_changes_balance, names)
                 Text(listOfNotNull(stringResource(R.string.remove_question), loan).joinToString("\n\n"))
             },
-            confirmButton = { TextButton(onClick = onRemove) { Text(stringResource(R.string.remove)) } },
-            dismissButton = { TextButton(onClick = close) { Text(stringResource(R.string.cancel)) } }
+            confirmButton = {
+                LinkButton(onClick = onRemove) {
+                    Text(stringResource(R.string.remove), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { LinkButton(onClick = close) { Text(stringResource(R.string.cancel)) } }
         )
 
         null -> Unit
@@ -194,14 +207,14 @@ private fun Actions(item: PaymentItem, onSplit: () -> Unit, onLoan: (PaymentKind
     val isDebit = item.payment.direction == Direction.DEBIT
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (isDebit) {
-            Button(onClick = onSplit) {
+            ActionButton(onClick = onSplit) {
                 Text(stringResource(if (item.isSplit) R.string.split_change else R.string.split))
             }
         }
         if (item.isSplit) {
-            OutlinedButton(onClick = onUndoSplit) { Text(stringResource(R.string.split_undo)) }
+            OutlineButton(onClick = onUndoSplit) { Text(stringResource(R.string.split_undo)) }
         } else {
-            OutlinedButton(onClick = { onLoan(if (isDebit) PaymentKind.LENT else PaymentKind.BORROWED) }) {
+            OutlineButton(onClick = { onLoan(if (isDebit) PaymentKind.LENT else PaymentKind.BORROWED) }) {
                 Text(stringResource(if (isDebit) R.string.i_lent_this else R.string.i_borrowed_this))
             }
         }
@@ -219,7 +232,8 @@ private fun Summary(item: PaymentItem) {
         if (item.paidByFriend) stringResource(R.string.friend_paid_note) else null,
         if (payment.inCash) stringResource(R.string.paid_in_cash) else null,
         payment.accountEnding?.let { stringResource(R.string.account_ending, it) },
-        payment.reference?.let { stringResource(R.string.reference, it) }
+        payment.reference?.let { stringResource(R.string.reference, it) },
+        tint = item.amountColor()
     )
 }
 
@@ -234,7 +248,7 @@ private fun Setting(label: Int, value: String, button: Int = R.string.change, on
             )
             Text(value, style = MaterialTheme.typography.bodyLarge)
         }
-        TextButton(onClick = onChange) { ButtonText(button, stringResource(label)) }
+        LinkButton(onClick = onChange) { ButtonText(button, stringResource(label)) }
     }
 }
 
@@ -249,7 +263,7 @@ private fun OriginalMessage(alert: AlertEntity, onSeparate: (() -> Unit)?) {
             )
             Text(alert.body)
             if (onSeparate != null) {
-                TextButton(onClick = onSeparate) { Text(stringResource(R.string.separate)) }
+                LinkButton(onClick = onSeparate) { Text(stringResource(R.string.separate)) }
             }
         }
     }

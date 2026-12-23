@@ -100,6 +100,25 @@ class MigrationTest {
         db.close()
     }
 
+    @Test
+    fun versionFourKeepsAliasesAndDefaultsToConfirmation() = runTest {
+        createOld(4) {
+            it.execSQL("INSERT INTO person (id, name) VALUES (1, 'Anand')")
+            it.execSQL("INSERT INTO person_alias (merchantKey, personId) VALUES ('DEV ANAND', 1)")
+            it.execSQL(
+                "INSERT INTO payment (id, amountPaise, direction, kind, occurredAt, origin) " +
+                    "VALUES (7, 4000, 'DEBIT', 'LENT', 1000, 'IMPORT')"
+            )
+            it.execSQL("INSERT INTO ledger_entry (personId,paymentId,amountPaise,occurredAt) VALUES (1,7,4000,1000)")
+        }
+        val db = Room.databaseBuilder(app, TracksssDatabase::class.java, NAME).build()
+        assertEquals(PersonAliasEntity("DEV ANAND", 1), db.loans().aliases().single())
+        val entry = db.loans().entries().single()
+        assertEquals(4000L, entry.amountPaise)
+        assertEquals(null, entry.settlesPaymentId)
+        db.close()
+    }
+
     private companion object {
         const val NAME = "migration-test.db"
     }

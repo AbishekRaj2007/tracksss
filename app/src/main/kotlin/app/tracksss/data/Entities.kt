@@ -108,9 +108,12 @@ data class PersonEntity(
     indices = [Index("personId")]
 )
 data class PersonAliasEntity(
-    /** From [app.tracksss.core.categorise.merchantKey]. */
+    /** Full normalised identity. Older rows used merchantKey and have no label. */
     @PrimaryKey val merchantKey: String,
-    val personId: Long
+    val personId: Long,
+    val label: String? = null,
+    /** Opt-in applies only to exact incoming matches received after this time. */
+    val trustedSince: Long? = null
 )
 
 /**
@@ -143,5 +146,7 @@ data class LedgerEntryEntity(
     val amountPaise: Long,
     val occurredAt: Long,
     /** The day it should be paid back, as days since 1970, so it stays the same day in every time zone. */
-    val dueOn: Long? = null
+    val dueOn: Long? = null,
+    /** Selected split, if any. If removed, the repayment still counts against this person. */
+    val settlesPaymentId: Long? = null
 )

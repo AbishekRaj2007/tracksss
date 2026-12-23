@@ -1,5 +1,6 @@
 package app.tracksss.ui.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,12 +11,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,7 +27,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -33,28 +38,31 @@ import androidx.compose.ui.unit.dp
 import app.tracksss.R
 import app.tracksss.core.Money
 import app.tracksss.core.categorise.Category
-import app.tracksss.core.ledger.Totals
 import app.tracksss.core.ledger.totalsOf
 import app.tracksss.data.PaymentItem
 import app.tracksss.data.PersonBalance
 import app.tracksss.data.monthOf
 import app.tracksss.ingest.ScanProgress
 import app.tracksss.ui.CategoryBar
+import app.tracksss.ui.EmptyPanel
+import app.tracksss.ui.LedgerColors
+import app.tracksss.ui.LinkButton
 import app.tracksss.ui.Panel
-import app.tracksss.ui.ScreenFrame
 import app.tracksss.ui.SectionTitle
 import app.tracksss.ui.SmsAccess
 import app.tracksss.ui.label
 import app.tracksss.ui.panelPadding
-import app.tracksss.ui.payments.byDay
-import app.tracksss.ui.payments.paymentsByDay
+import app.tracksss.ui.payments.PaymentRow
 import app.tracksss.ui.rupees
+import java.time.LocalDate
 import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 
 private const val RECENT = 8
 private const val TOP_CATEGORIES = 5
 
 /** @param payments null until they have been read from the database. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     payments: List<PaymentItem>?,
@@ -81,46 +89,81 @@ fun HomeScreen(
     onOpenSettingsScreen: () -> Unit,
     tabs: @Composable () -> Unit
 ) {
-    val inMonth = remember(payments, month) {
-        payments.orEmpty().filter { monthOf(it.payment.occurredAt) == month }
+    var period by rememberSaveable { mutableStateOf(Period.MONTH) }
+    val today = LocalDate.now()
+    val series = remember(payments, month, period, today) {
+        activitySeries(payments.orEmpty(), month, period, today)
     }
-    val totals = remember(inMonth) { totalsOf(inMonth.map { it.toLedgerItem() }) }
-    val categories = remember(totals) { totals.byCategory.toList().sortedByDescending { it.second.paise } }
-    val recent = remember(inMonth) { byDay(inMonth.take(RECENT)) }
+    val categories = remember(payments, month) {
+        val items = payments.orEmpty().filter { monthOf(it.payment.occurredAt) == month }
+        totalsOf(items.map { it.toLedgerItem() }).byCategory.toList().sortedByDescending { it.second.paise }
+    }
     val firstMonth = remember(payments) { payments?.lastOrNull()?.let { monthOf(it.payment.occurredAt) } }
-
-    ScreenFrame(
-        title = stringResource(R.string.app_name),
-        actions = {
-            IconButton(onClick = onOpenSettingsScreen) {
-                Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings_title))
-            }
-        },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onAddCash,
-                // The button hides its text from screen readers, so the icon has to carry the name.
-                icon = { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_cash)) },
-                text = { Text(stringResource(R.string.add_cash)) }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                modifier = Modifier.background(headerBrush),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    actionIconContentColor = MaterialTheme.colorScheme.onSurface
+                ),
+                title = { Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall) },
+                actions = {
+                    IconButton(onClick = onAddCash) {
+                        Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_cash))
+                    }
+                    IconButton(onClick = onOpenReview) {
+                        val count = pluralStringResource(R.plurals.needs_review, reviewCount, reviewCount)
+                        androidx.compose.material3.BadgedBox(badge = {
+                            if (reviewCount >
+                                0
+                            ) {
+                                androidx.compose.material3.Badge(containerColor = MaterialTheme.colorScheme.primary)
+                            }
+                        }) { Icon(painterResource(R.drawable.ic_bell), count) }
+                    }
+                    IconButton(onClick = onOpenSettingsScreen) {
+                        Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.settings_title))
+                    }
+                }
             )
         },
-        tabs = tabs
+        bottomBar = tabs
     ) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = padding) {
             // One item that is always present. The list keeps its first item in place, so if these were separate items,
             // anything that loads late would appear above the top of the screen.
             item(key = "top") {
                 Column {
+                    if (payments != null) {
+                        ActivityChart(series, period, { period = it }) {
+                            MonthPicker(month, firstMonth, onMonth)
+                        }
+                        if (payments.isNotEmpty() && series.payments.isEmpty()) {
+                            Text(stringResource(R.string.period_empty), Modifier.padding(20.dp))
+                        }
+                    }
+                    if (payments?.isEmpty() == true && progress == null && smsAccess == SmsAccess.ALLOWED) {
+                        EmptyPanel(stringResource(R.string.payments_empty), R.drawable.ic_list)
+                    }
                     if (smsAccess != SmsAccess.ALLOWED) {
                         SmsAccessCard(smsAccess == SmsAccess.BLOCKED, onAllowSms, onOpenSettings)
                     }
                     if (progress != null) ImportProgress(progress)
-                    if (!payments.isNullOrEmpty()) {
-                        MonthPanel(month, firstMonth, totals, onMonth)
-                        if (inMonth.isEmpty()) Text(stringResource(R.string.month_empty), Modifier.padding(20.dp))
-                    } else if (payments != null && progress == null && smsAccess == SmsAccess.ALLOWED) {
-                        Text(stringResource(R.string.payments_empty), Modifier.padding(20.dp))
+                }
+            }
+            items(series.payments.take(RECENT), key = { it.id }) { item ->
+                PaymentRow(item, overview = true) { onOpenPayment(item.id) }
+            }
+            if (!payments.isNullOrEmpty()) {
+                item(key = "all") {
+                    LinkButton(onClick = onSeeAll, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.see_all))
                     }
+                }
+            }
+            item(key = "status") {
+                Column {
                     if (reviewCount > 0) ReviewCard(reviewCount, onOpenReview)
                     when {
                         allowedApps == null -> if (smsAccess != SmsAccess.NOT_ASKED && progress == null) {
@@ -141,62 +184,26 @@ fun HomeScreen(
             }
             if (categories.isNotEmpty()) {
                 item(key = "categories") {
-                    SectionTitle(stringResource(R.string.trends_categories))
+                    SectionTitle(stringResource(R.string.category_month, month.label()))
                     Categories(categories, onOpenCategory)
                 }
             }
-            if (inMonth.isNotEmpty()) {
-                paymentsByDay(recent, onOpenPayment)
-            }
-            if (!payments.isNullOrEmpty()) {
-                item(key = "all") {
-                    TextButton(onClick = onSeeAll, modifier = Modifier.padding(horizontal = 8.dp)) {
-                        Text(stringResource(R.string.see_all))
-                    }
-                }
-            }
-            // Room to scroll the last row clear of the button.
-            item(key = "space") { Spacer(Modifier.height(88.dp)) }
-        }
-    }
-}
-
-/** What the app is mostly opened for: how much was spent this month. */
-@Composable
-private fun MonthPanel(month: YearMonth, first: YearMonth?, totals: Totals, onMonth: (YearMonth) -> Unit) {
-    Panel(Modifier.padding(panelPadding)) {
-        MonthPicker(month, first, onMonth)
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 16.dp, bottom = 20.dp)
-                .semantics(mergeDescendants = true) {}
-        ) {
-            val muted = MaterialTheme.colorScheme.onSurfaceVariant
-            Text(stringResource(R.string.spent), color = muted)
-            Text(
-                totals.spent.rupees(),
-                style = MaterialTheme.typography.displaySmall,
-                textAlign = TextAlign.Center
-            )
-            Text(stringResource(R.string.trend_received, totals.received.rupees()), color = muted)
+            item(key = "space") { Spacer(Modifier.height(16.dp)) }
         }
     }
 }
 
 @Composable
 private fun MonthPicker(month: YearMonth, first: YearMonth?, onMonth: (YearMonth) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(4.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { onMonth(month.minusMonths(1)) }, enabled = first != null && month > first) {
             Icon(painterResource(R.drawable.ic_previous), stringResource(R.string.previous_month))
         }
         Text(
-            text = month.label(),
-            style = MaterialTheme.typography.titleMedium,
+            text = month.format(DateTimeFormatter.ofPattern("MMM yyyy")),
+            style = MaterialTheme.typography.labelLarge,
             textAlign = TextAlign.Center,
-            modifier = Modifier.weight(1f).semantics { heading() }
+            modifier = Modifier.semantics { heading() }
         )
         IconButton(onClick = { onMonth(month.plusMonths(1)) }, enabled = month < YearMonth.now()) {
             Icon(painterResource(R.drawable.ic_next), stringResource(R.string.next_month))
@@ -204,7 +211,7 @@ private fun MonthPicker(month: YearMonth, first: YearMonth?, onMonth: (YearMonth
     }
 }
 
-/** The largest few, so the latest payments below stay within reach. */
+/** Keep monthly categories compact until expanded. */
 @Composable
 private fun Categories(categories: List<Pair<Category?, Money>>, onOpen: (Category?) -> Unit) {
     var showAll by rememberSaveable { mutableStateOf(false) }
@@ -216,7 +223,7 @@ private fun Categories(categories: List<Pair<Category?, Money>>, onOpen: (Catego
                 CategoryBar(category, amount, categories.first().second, onClick = { onOpen(category) })
             }
             if (isLong) {
-                TextButton(onClick = { showAll = !showAll }, modifier = Modifier.padding(horizontal = 4.dp)) {
+                LinkButton(onClick = { showAll = !showAll }, modifier = Modifier.padding(horizontal = 4.dp)) {
                     Text(stringResource(if (showAll) R.string.show_fewer else R.string.show_all_categories))
                 }
             }

@@ -12,10 +12,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,16 +24,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.tracksss.R
 import app.tracksss.core.Money
+import app.tracksss.core.parse.PaymentKind
 import app.tracksss.data.LedgerEntryEntity
 import app.tracksss.data.LoanEntry
 import app.tracksss.data.PersonBalance
 import app.tracksss.data.isLoan
 import app.tracksss.ui.AmountHeader
 import app.tracksss.ui.ButtonText
+import app.tracksss.ui.EntryGroup
 import app.tracksss.ui.EntryRow
 import app.tracksss.ui.LabelledAmount
-import app.tracksss.ui.Panel
+import app.tracksss.ui.LedgerColors
+import app.tracksss.ui.LedgerField
+import app.tracksss.ui.LinkButton
+import app.tracksss.ui.OutlineButton
 import app.tracksss.ui.ScreenFrame
+import app.tracksss.ui.SummaryPanel
 import app.tracksss.ui.dayName
 import app.tracksss.ui.kindLabel
 import app.tracksss.ui.localTime
@@ -60,8 +63,8 @@ fun LoanTotals(people: List<PersonBalance>, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(32.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        if (toGet.paise > 0) LabelledAmount(stringResource(R.string.you_will_get), toGet)
-        if (toPay.paise > 0) LabelledAmount(stringResource(R.string.you_owe), toPay)
+        if (toGet.paise > 0) LabelledAmount(stringResource(R.string.you_will_get), toGet, LedgerColors.received)
+        if (toPay.paise > 0) LabelledAmount(stringResource(R.string.you_owe), toPay, LedgerColors.paid)
     }
 }
 
@@ -93,7 +96,9 @@ fun PeopleScreen(
         tabs = tabs,
         floatingActionButton = {
             ExtendedFloatingActionButton(
+                shape = MaterialTheme.shapes.small,
                 onClick = onAddCashLoan,
+                containerColor = MaterialTheme.colorScheme.primary,
                 icon = { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add_cash_loan)) },
                 text = { Text(stringResource(R.string.add_cash_loan)) }
             )
@@ -102,16 +107,14 @@ fun PeopleScreen(
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = padding) {
             item(key = "top") {
                 Column {
-                    Panel(Modifier.padding(panelPadding)) {
+                    SummaryPanel(Modifier.padding(panelPadding)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             LoanTotals(people)
                             if (people.isEmpty()) Text(stringResource(R.string.loans_empty))
-                            OutlinedButton(onClick = onAddFriendBill) { Text(stringResource(R.string.friend_paid)) }
+                            OutlineButton(onClick = onAddFriendBill) { Text(stringResource(R.string.friend_paid)) }
                         }
                     }
-                    if (sorted.isNotEmpty()) {
-                        Panel(Modifier.padding(panelPadding)) { sorted.forEach { PersonRow(it) { onOpen(it.id) } } }
-                    }
+                    EntryGroup(sorted) { person -> PersonRow(person) { onOpen(person.id) } }
                 }
             }
             item(key = "space") { Spacer(Modifier.height(88.dp)) }
@@ -127,7 +130,7 @@ private fun PersonRow(person: PersonBalance, onClick: () -> Unit) {
         title = person.name,
         detail = listOfNotNull(person.way(), since).joinToString(" · "),
         amount = if (isOpen) person.owed() else "",
-        isGain = person.balance.paise > 0,
+        amountColor = LedgerColors.balance(person.balance.paise),
         onClick = onClick
     )
 }
@@ -153,6 +156,11 @@ private fun LoanRow(loan: LoanEntry, onClick: () -> Unit) {
         title = if (isCashLoan) stringResource(R.string.paid_in_cash) else item.title(),
         detail = lines.joinToString(" · "),
         amount = entryAmount(entry),
+        amountColor = if (item.kind == PaymentKind.REPAYMENT) {
+            LedgerColors.transfer
+        } else {
+            LedgerColors.balance(entry.amountPaise)
+        },
         onClick = onClick
     )
 }
@@ -164,14 +172,18 @@ fun PersonScreen(
     entries: List<LoanEntry>,
     onBack: () -> Unit,
     onOpenPayment: (Long) -> Unit,
-    onRename: (String) -> Unit
+    onRename: (String) -> Unit,
+    people: List<PersonBalance>,
+    aliases: List<app.tracksss.data.PersonAliasEntity>,
+    profile: @Composable ((PersonBalance) -> Unit) -> Unit
 ) {
+    var mergeId by rememberSaveable { mutableStateOf<Long?>(null) }
     var renaming by rememberSaveable { mutableStateOf(false) }
     ScreenFrame(
         title = person?.name.orEmpty(),
         onBack = onBack,
         actions = {
-            TextButton(onClick = {
+            LinkButton(onClick = {
                 renaming = true
             }) { ButtonText(R.string.change, stringResource(R.string.name_label)) }
         }
@@ -179,36 +191,62 @@ fun PersonScreen(
         LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = padding) {
             item(key = "top") {
                 Column {
-                    if (person != null) AmountHeader(person.owed(), person.way())
-                    Panel(Modifier.padding(panelPadding)) {
-                        entries.forEach { LoanRow(it) { onOpenPayment(it.item.id) } }
+                    if (person != null) {
+                        Column(Modifier.padding(panelPadding)) {
+                            AmountHeader(
+                                person.owed(),
+                                person.way(),
+                                tint = LedgerColors.balance(person.balance.paise)
+                            )
+                        }
                     }
+                    if (person != null) profile { mergeId = it.id }
+                    EntryGroup(entries) { loan -> LoanRow(loan) { onOpenPayment(loan.item.id) } }
                 }
             }
         }
     }
+    if (person != null) {
+        people.find { it.id == mergeId }?.let { target ->
+            MergePreview(person, target, onConfirm = {
+                mergeId = null
+                onRename(target.name)
+            }, onCancel = { mergeId = null })
+        }
+    }
     if (renaming && person != null) {
         var name by rememberSaveable { mutableStateOf(person.name) }
+        val key = app.tracksss.data.identityKey(name)
+        val target = people.find { it.id != person.id && it.name.equals(name.trim(), true) }
+        val conflict = aliases.find { it.merchantKey == key && it.personId != person.id && it.personId != target?.id }
         AlertDialog(
             onDismissRequest = { renaming = false },
             title = { Text(stringResource(R.string.name_label)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true)
-                    Text(stringResource(R.string.person_join))
+                    LedgerField(value = name, onValueChange = { name = it })
+                    if (conflict == null) {
+                        Text(stringResource(R.string.person_join))
+                    } else {
+                        val owner = people.find { it.id == conflict.personId }
+                        Text(
+                            stringResource(R.string.alias_taken, owner?.name.orEmpty()),
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
             },
             confirmButton = {
-                TextButton(
+                LinkButton(
                     onClick = {
-                        onRename(name)
+                        if (target == null) onRename(name) else mergeId = target.id
                         renaming = false
                     },
-                    enabled = name.isNotBlank()
+                    enabled = name.isNotBlank() && conflict == null
                 ) { Text(stringResource(R.string.save)) }
             },
             dismissButton = {
-                TextButton(onClick = { renaming = false }) { Text(stringResource(R.string.cancel)) }
+                LinkButton(onClick = { renaming = false }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }

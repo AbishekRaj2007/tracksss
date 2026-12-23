@@ -311,4 +311,7 @@
     <string name="pending_explain">Automatic matching needs one debit for the exact total within 15 minutes of this request. You can also link a payment manually.</string>
     <string name="pending_remove">Discard pending split</string>
     <string name="pending_remove_confirm">Tap again to discard</string>
+    <string name="voice_engine">Android speech · Offline split AI</string>
+    <string name="voice_edit">Edit transcript</string>
+    <string name="voice_new_people">New to People · %1$s. Check spelling before confirming.</string>
 </resources>

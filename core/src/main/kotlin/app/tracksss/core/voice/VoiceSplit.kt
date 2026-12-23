@@ -49,6 +49,62 @@ private val self = setOf("me", "myself", "mine", "my")
 private const val ME = "#"
 private const val MAX_PEOPLE = 30
 
+private val forbidden = Regex(
+    """\b(?:no|not|never|don't|dont|except|exclude|without|or|maybe|cancel|confirm|minus|negative|percent|nobody|refund|send|repaid|lent|borrowed)\b"""
+)
+
+private val contextWords = (
+    "split share divide equally evenly between among with and to for in on me mine my i we the it this that of " +
+        "out from paid spent last latest payment transaction bill total was is just balance rest remaining keep " +
+        "owes owe should pay pays charge give each per person apiece only can could you please dinner tea lunch " +
+        "breakfast coffee food ride cab snacks today yesterday bill"
+    ).split(" ").toSet()
+
+private fun contextualSplit(tokens: List<String>, known: Map<String, String>): SplitCommand? {
+    val masked = mutableListOf<String>()
+    val names = mutableListOf<String>()
+    val amounts = mutableListOf<Money>()
+    val words = Words(tokens)
+    while (words.current.isNotEmpty()) {
+        val amount = words.amount()
+        if (amount != null) {
+            amounts.add(amount)
+            masked.add("N")
+            continue
+        }
+        if (words.skip(",")) continue
+        val start = words.pos
+        val match = (minOf(8, tokens.size - start) downTo 1).firstNotNullOfOrNull { length ->
+            known[tokens.subList(start, start + length).joinToString(" ")]?.let { length to it }
+        }
+        if (match != null && words.current !in contextWords) {
+            masked.add("P")
+            names.add(match.second)
+            words.pos += match.first
+        } else {
+            val token = words.take()
+            if (token in contextWords) {
+                masked.add(token)
+            } else {
+                // Only infer new participants in explicit name slots. Keep the original spelling on screen.
+                if (!word.matches(token) || token in setOf("people", "into", "ways", "everyone", "all")) return null
+                if (masked.lastOrNull() !in setOf("with", "between", "among", "and", "to", "give", "charge") &&
+                    words.current !in setOf("owes", "pays", "owe", "should")
+                ) {
+                    return null
+                }
+                val match = spokenNames(listOf(Part(token.replaceFirstChar(Char::uppercaseChar))), known)
+                names.add(match?.singleOrNull()?.name ?: return null)
+                masked.add("P")
+            }
+        }
+    }
+    if (masked.windowed(2).any { it == listOf("me", "N") } && "owes" !in masked && "owe" !in masked) {
+        return null
+    }
+    return SplitContext.interpret(masked, names, amounts)
+}
+
 private class Words(private val tokens: List<String>) {
     var pos = 0
     val current get() = tokens.getOrNull(pos).orEmpty()
@@ -158,12 +214,68 @@ private fun parts(words: Words, known: Map<String, String>): List<Part>? {
     return result
 }
 
+// Keep vowels, and only collapse common spelling variations. Never pick between two people.
+private fun voiceKey(name: String) = name.replace("ee", "i").replace("oo", "u")
+    .replace("aa", "a").replace("th", "t").replace("dh", "d")
+    .replace(Regex("""([a-z])\1+"""), "$1")
+
+private fun spokenNames(fields: List<Part>, known: Map<String, String>): List<Part>? {
+    val bySound = known.entries.groupBy { voiceKey(it.key) }
+    return fields.map { field ->
+        val name = field.name ?: return@map field
+        if (name.length < 4 || name in known.values) return@map field
+        val matches = bySound[voiceKey(name.lowercase())]?.map { it.value }?.distinct() ?: return@map field
+        Part(name = matches.singleOrNull() ?: return null)
+    }
+}
+
+private val paidIntro = Regex("""^i (?:just )?paid (.+?)(?: for [\p{L} ]+)?[.,]?\s+split (?:it |this )?""")
+private val correction = Regex("""\s+actually,? make that\s+""")
+private val ways = Regex("""\b(two|three|four|five|[2-5]) ways?\b""")
+
+// Consume the entire old number, including hundreds, rather than dropping just its last word.
+private fun correctAmount(text: String): String? {
+    val match = correction.find(text) ?: return text
+    val before = text.take(match.range.first).trimEnd(',').split(Regex("""\s+"""))
+    val after = text.substring(match.range.last + 1)
+    if (Words(after.split(Regex("""[\s,]+"""))).amount() == null) return null
+    for (i in before.indices) {
+        val old = Words(before.drop(i))
+        if (old.amount() != null && old.current.isEmpty()) {
+            return (before.take(i) + after).joinToString(" ")
+        }
+    }
+    return null
+}
+
 fun parseSplit(text: String, identities: Map<String, String>): SplitCommand? {
     if (text.length !in 1..500) return null
-    val clean = text.lowercase().trim().trimEnd('.', '!', '?')
+    val raw = text.lowercase().trim().trimEnd('.', '!', '?')
+    if (forbidden.containsMatchIn(raw) || "paid me" in raw || Regex("""\bi owe\b""").containsMatchIn(raw)) return null
+    val count = ways.find(raw)?.groupValues?.get(1)?.let { it.toIntOrNull() ?: units.indexOf(it) }
+    val normalized = raw.replace(ways, "equally")
+        .replace(Regex("""\brest my$"""), "rest mine")
+        .replace(Regex("""\b(?:rupees?|inr|rs|bucks)\b\.?|₹"""), " ")
         .replace(Regex("""(?<=\d),(?=\d{3}\b)"""), "")
         .replace(Regex("""(?<=\p{L})-(?=\p{L})"""), " ")
-        .replace(Regex("""\b(?:rupees?|inr|rs|bucks)\b\.?|₹"""), " ")
+        .trim()
+    val input = correctAmount(normalized) ?: return null
+    if (input.endsWith(" and") || "actually" in input || input.endsWith(" with")) return null
+    val command = interpret(input, identities) ?: return null
+    val participants = command.names.size + (if (command.withYou) 1 else 0)
+    return command.takeIf { count == null || count == participants }
+}
+
+private fun interpret(input: String, identities: Map<String, String>): SplitCommand? {
+    val known = identities.mapKeys { it.key.lowercase() }
+    val conversation = input.replace(Regex("""[.,](?=\s)"""), " ").split(Regex("""\s+"""))
+    contextualSplit(conversation, known)?.let { return it }
+    val clean = input
+        .replace(paidIntro, "split $1 ")
+        .replace(Regex("""^out of (?:the |my )?(?:last|latest) payment,?\s+"""), "")
+        .replace(Regex("""^give\s+"""), "")
+        .replace(Regex("""\bowes? me\b"""), " ")
+        .replace(Regex("""\bremaining\b"""), "rest")
         .replace(Regex("""\b(?:the )?(?:rest|remainder|balance)(?: is)?(?: for)? (?:mine|me|myself)$"""), "")
         .replace(",", " , ").trim()
     val tokens = clean.split(Regex("""\s+"""))
@@ -187,11 +299,14 @@ fun parseSplit(text: String, identities: Map<String, String>): SplitCommand? {
     }
     if (total != null && total.paise <= 0) return null
     val positional = words.skip("into")
-    val known = identities.mapKeys { it.key.lowercase() }
-    val fields = parts(words, known) ?: return null
+    val fields = spokenNames(parts(words, known) ?: return null, known) ?: return null
     val all = fields.mapNotNull { it.name }
     val names = all.filterNot { it == ME }
     if (names.size !in 1..MAX_PEOPLE || names.distinctBy { it.lowercase() }.size != names.size) return null
+    val reserved = setOf("evenly", "equally", "per", "everyone", "all", "ways", "owe", "owes", "should", "is")
+    if (names.any { name -> name.lowercase() !in known && name.lowercase().split(" ").any { it in reserved } }) {
+        return null
+    }
     val amounts = fields.mapNotNull { it.amount }
     val includeMe = ME in all || ("between" !in tokens && "among" !in tokens)
     if (amounts.size == 1 && all.count { it == ME } == 2 && fields.last().name == ME &&

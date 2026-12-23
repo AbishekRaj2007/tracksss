@@ -117,6 +117,13 @@ match automatically. Ambiguous splits stay pending for manual linking or removal
 payment changes balances, and an alert imported later can still match by its payment timestamp.
 Check the payment and shares, then say “Confirm” or “Cancel”. You can also confirm by tapping.
 Voice input requires microphone access and Android 12 or later with on-device English recognition.
+Android’s on-device recognizer handles speech and receives saved names as hints when supported.
+A local averaged perceptron reads word sequences with names and amounts replaced by placeholders.
+It distinguishes equal shares, friends only, custom allocations, per-person amounts and a fixed payer share.
+The app binds those roles to the original people and amounts, checks the arithmetic and shows an editable preview.
+Confirmation uses a separate strict command. The app never passes it through the intent model.
+The trained weights are in `core/src/main/resources/split-context.tsv`. Regenerate them with
+`python3 scripts/train_split_context.py` using only synthetic phrases.
 Audio and transcripts are never stored by Tracksss. If speech is unavailable, type the same command.
 
 ### Home

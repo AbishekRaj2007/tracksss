@@ -45,6 +45,20 @@ class VoiceSplitTest {
     }
 
     @Test
+    fun dictationAndNameVariants() {
+        val equal = plan("Split sixty with Ravi and Mira")
+        assertEquals(equal, plan("I just paid sixty bucks for tea. Split it equally between me, Ravi and Mira."))
+        assertEquals(equal, plan("Split 60 rupees equally between me, Ravi and Meera."))
+        assertEquals(equal, plan("Split 60 rupees equally between me, Ravi and Mira."))
+        assertEquals(Money(2000), plan("Give Ravi thirty, actually make that forty, and the rest is mine.")?.yours)
+        val last = plan("Out of the last payment, Ravi owes me forty, Mira ten, and the remaining is mine.")
+        assertEquals(Money(1000), last?.yours)
+        assertNull(plan("split 60 with Mira and Meera"))
+        assertNull(parseSplit("split with Meera", mapOf("Mira" to "A", "Meerra" to "B")))
+        assertEquals("B", parseSplit("split with Meera", mapOf("Mira" to "A", "Meera" to "B"))?.names?.single())
+    }
+
+    @Test
     fun incompleteUnsafeOrMismatchedCommandsFailClosed() {
         listOf(
             "confirm", "split this payment", "split 60", "split with me", "split with Ravi and Dev Ravi",

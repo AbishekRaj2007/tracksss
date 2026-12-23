@@ -1,0 +1,599 @@
+WITH	ONLY	EACH	CUSTOM	OWN	OTHER
+$	-173	-95	-14	-80	-192	554
+N	-278	-183	280	20	102	59
+N $	-189	-100	-274	432	-174	305
+N N	-200	-199	199	542	-2	-341
+N N each	0	-100	198	-99	0	0
+N N for	-100	0	0	200	-100	0
+N N is	-100	0	0	0	197	-97
+N N per	0	-99	199	-100	0	0
+N N to	0	0	-198	541	-99	-244
+N P	-200	-100	100	492	-99	-194
+N P N	-100	0	-199	396	0	-98
+N P P	0	0	100	-100	0	0
+N P and	0	-100	198	-98	0	0
+N P each	0	0	100	-100	0	0
+N P owes	-100	0	-99	199	0	0
+N P pays	0	0	0	96	0	-96
+N P should	0	0	0	99	-99	0
+N among	0	98	-99	0	0	0
+N among P	-100	198	-99	0	0	0
+N among me	100	-100	0	0	0	0
+N and	0	0	-199	199	0	0
+N and N	0	0	-99	99	0	0
+N and P	0	0	-99	99	0	0
+N apiece	0	0	284	-284	0	0
+N apiece $	0	0	284	-284	0	0
+N between	-156	100	0	-96	195	-43
+N between P	-100	100	0	0	0	0
+N between me	-56	0	0	-96	195	-43
+N charge	-98	0	98	0	0	0
+N charge N	-98	0	98	0	0	0
+N divide	99	1	0	0	-100	0
+N divide it	99	1	0	0	-100	0
+N each	-198	-200	766	-368	0	0
+N each $	-100	-100	398	-198	0	0
+N each for	0	-100	198	-99	0	0
+N each to	-98	0	170	-72	0	0
+N equally	100	-100	0	0	0	0
+N equally with	100	-100	0	0	0	0
+N for	-100	-81	-298	519	80	-120
+N for P	-100	0	-298	618	-100	-120
+N for me	0	-81	0	-99	180	0
+N give	0	0	100	-100	0	0
+N give P	0	0	100	-100	0	0
+N i	-99	0	0	-100	198	0
+N i pay	-99	0	0	-100	198	0
+N is	-100	0	0	0	197	-97
+N is mine	-100	0	0	0	197	-97
+N keep	-100	-81	-99	199	81	0
+N keep N	0	-81	0	0	81	0
+N keep the	-100	0	-99	199	0	0
+N mine	-198	0	-198	-96	492	0
+N mine $	-198	0	-98	-96	392	0
+N mine is	0	0	-100	0	100	0
+N my	0	-100	0	0	100	0
+N my share	0	-100	0	0	100	0
+N per	0	-99	297	-100	0	-99
+N per person	0	-99	297	-100	0	-99
+N rest	0	0	0	95	0	-95
+N rest mine	0	0	0	95	0	-95
+N share	293	199	-100	-100	-195	-97
+N share between	196	0	0	-100	-96	0
+N share it	97	199	-100	0	-99	-97
+N split	200	-3	-100	-100	100	-98
+N split evenly	99	0	0	0	-99	0
+N split it	100	97	0	-100	0	-98
+N split the	0	-100	-100	0	200	0
+N the	-99	0	0	99	-1	0
+N the rest	-99	0	0	99	-1	0
+N to	0	-100	-198	383	-99	14
+N to P	0	-100	-198	383	-99	14
+N with	-127	0	0	0	-100	227
+N with P	-127	0	0	0	-100	227
+P	-84	2	83	397	-117	-282
+P $	414	202	-223	-528	-112	247
+P N	-397	-100	-13	578	193	-260
+P N $	0	-100	-299	659	0	-260
+P N P	0	0	-199	297	0	-98
+P N and	0	0	-99	99	0	0
+P N apiece	0	0	284	-284	0	0
+P N each	-100	0	200	-100	0	0
+P N keep	-100	0	-99	199	0	0
+P N mine	-198	0	-98	-96	392	0
+P N the	0	0	0	199	-199	0
+P P	17	198	93	-200	198	-307
+P P $	115	100	-2	-100	-1	-113
+P P N	-98	-100	1	99	98	0
+P P and	0	198	0	-199	101	-100
+P P each	0	0	95	0	0	-95
+P and	-151	99	204	-134	4	-22
+P and P	-151	99	204	-134	4	-22
+P each	0	0	194	-100	0	-95
+P each pay	0	0	194	-100	0	-95
+P gave	0	0	0	-91	0	91
+P gave me	0	0	0	-91	0	91
+P owe	0	-100	100	0	0	0
+P owe me	0	-100	100	0	0	0
+P owes	-100	0	-99	290	0	-91
+P owes me	-100	0	-99	290	0	-91
+P paid	0	0	0	-133	0	133
+P paid me	0	0	0	-133	0	133
+P pays	0	0	0	210	0	-210
+P pays N	0	0	0	210	0	-210
+P rest	0	0	0	100	-100	0
+P rest mine	0	0	0	100	-100	0
+P should	0	0	-75	271	-99	-97
+P should pay	0	0	-75	271	-99	-97
+^	-173	-95	-14	-80	-192	554
+^ N	31	0	-1	210	-99	-141
+^ N $	0	0	0	-106	0	106
+^ N N	0	0	0	186	-99	-87
+^ N P	-100	0	0	100	0	0
+^ N between	43	0	0	0	0	-43
+^ N for	0	0	-100	121	0	-21
+^ N per	0	0	99	0	0	-99
+^ N to	0	0	0	-91	0	91
+^ N with	88	0	0	0	0	-88
+^ P	-153	0	-105	80	0	178
+^ P $	-100	0	0	0	0	100
+^ P P	0	0	95	0	0	-95
+^ P and	-54	0	-100	0	0	153
+^ P gave	0	0	0	-91	0	91
+^ P owes	0	0	0	91	0	-91
+^ P paid	0	0	0	-133	0	133
+^ P pays	0	0	0	114	0	-114
+^ P should	0	0	-100	100	0	0
+^ between	0	0	-98	0	98	0
+^ between me	0	0	-98	0	98	0
+^ call	-93	-196	0	-99	0	388
+^ call N	-93	0	0	-99	0	192
+^ call P	0	-196	0	0	0	196
+^ cancel	-267	0	0	-81	0	349
+^ cancel N	-183	0	0	-81	0	265
+^ cancel P	-84	0	0	0	0	84
+^ charge	0	0	72	194	0	-266
+^ charge N	0	0	72	194	0	-266
+^ divide	144	279	0	-100	-98	-225
+^ divide N	144	0	0	0	0	-144
+^ divide among	0	81	0	0	0	-81
+^ divide evenly	98	0	0	0	-98	0
+^ divide the	2	98	0	-100	0	0
+^ divide this	-100	100	0	0	0	0
+^ do	-103	0	0	-98	0	201
+^ do not	-103	0	0	-98	0	201
+^ equally between	100	-100	0	0	0	0
+^ equally just	-100	100	0	0	0	0
+^ from	0	-100	0	127	0	-27
+^ from the	0	-100	0	127	0	-27
+^ give	0	0	12	364	-100	-277
+^ give N	0	0	-100	279	0	-179
+^ give P	0	0	112	85	-100	-97
+^ how	0	-98	0	0	0	98
+^ how much	0	-98	0	0	0	98
+^ i	2	-1	6	-124	100	18
+^ i owe	-96	0	-94	-85	0	275
+^ i paid	-2	-99	0	161	100	-159
+^ i spent	100	98	100	-200	0	-98
+^ keep	0	0	0	-99	99	0
+^ keep N	0	0	0	-99	99	0
+^ my	0	0	0	0	-75	75
+^ my balance	0	0	0	0	-75	75
+^ out	-3	-81	98	0	81	-96
+^ out of	-3	-81	98	0	81	-96
+^ please	-98	0	0	-114	0	212
+^ please pay	-98	0	0	-114	0	212
+^ refund	-132	-95	0	-162	0	389
+^ refund N	-132	0	0	-162	0	294
+^ refund P	0	-95	0	0	0	95
+^ send	-189	0	0	-191	0	379
+^ send N	-97	0	0	-191	0	288
+^ send P	-91	0	0	0	0	91
+^ share	71	95	0	0	0	-166
+^ share N	91	0	0	0	0	-91
+^ share the	-95	95	0	0	0	0
+^ share with	76	0	0	0	0	-76
+^ split	235	2	2	13	-98	-154
+^ split $	0	-98	0	0	0	98
+^ split N	83	-1	102	13	-2	-195
+^ split evenly	-100	100	0	0	0	0
+^ split the	96	0	0	0	-96	0
+^ split this	100	0	-100	0	0	0
+^ split with	57	0	0	0	0	-57
+^ the	199	100	0	0	-100	-199
+^ the bill	100	100	0	0	-100	-100
+^ the last	100	0	0	0	0	-100
+^ this	93	0	0	0	0	-93
+^ this with	93	0	0	0	0	-93
+^ with	87	0	0	0	0	-87
+^ with P	87	0	0	0	0	-87
+among	-197	493	-99	-99	82	-180
+among P	-595	793	-99	-99	180	-180
+among P $	-100	200	0	0	81	-180
+among P P	-200	200	0	-99	99	0
+among P and	-295	394	-99	0	0	0
+among me	398	-300	0	0	-98	0
+among me and	398	-300	0	0	-98	0
+and	50	-81	-95	-31	179	-22
+and N	0	0	-99	99	0	0
+and N for	0	0	-99	99	0	0
+and P	50	-1	5	-131	99	-22
+and P $	348	99	-95	-299	-194	141
+and P N	-199	0	-98	266	194	-163
+and P P	100	-100	0	0	0	0
+and P and	267	0	200	-299	102	-271
+and P owe	0	-100	100	0	0	0
+and P should	0	0	98	-98	0	0
+and divide	0	-81	0	-99	180	0
+and divide the	0	-81	0	-99	180	0
+apiece	0	0	284	-284	0	0
+apiece $	0	0	284	-284	0	0
+balance	-100	-81	-99	100	105	75
+balance among	0	-81	0	-99	180	0
+balance among P	0	-81	0	-99	180	0
+balance for	-100	0	-99	199	0	0
+balance for me	-100	0	-99	199	0	0
+balance is	0	0	0	0	-75	75
+balance is N	0	0	0	0	-75	75
+between	40	695	-198	-295	-1	-241
+between P	-597	994	-100	-100	-100	-98
+between P $	0	198	0	-100	0	-98
+between P P	-298	398	-100	0	0	0
+between P and	-299	399	0	0	-100	0
+between me	637	-299	-98	-196	98	-143
+between me P	540	-299	0	0	-98	-143
+between me and	97	0	-98	-196	197	0
+bill	104	95	0	0	-100	-100
+bill equally	4	95	0	0	-100	0
+bill equally among	4	-4	0	0	0	0
+bill equally only	0	100	0	0	-100	0
+bill evenly	100	0	0	0	0	-100
+bill evenly among	0	100	0	0	0	-100
+bill evenly with	100	-100	0	0	0	0
+call	-93	-196	0	-99	0	388
+call N	-93	0	0	-99	0	192
+call N to	0	0	0	-99	0	99
+call N with	-93	0	0	0	0	93
+call P	0	-196	0	0	0	196
+call P $	0	-98	0	0	0	98
+call P and	0	-98	0	0	0	98
+cancel	-267	0	0	-81	0	349
+cancel N	-183	0	0	-81	0	265
+cancel N to	0	0	0	-81	0	81
+cancel N with	-183	0	0	0	0	183
+cancel P	-84	0	0	0	0	84
+cancel P and	-84	0	0	0	0	84
+charge	-98	0	170	194	0	-266
+charge N	-98	0	170	194	0	-266
+charge N each	-98	0	170	-72	0	0
+charge N for	0	0	0	99	0	-99
+charge N to	0	0	0	167	0	-167
+divide	243	199	0	-199	-18	-225
+divide N	144	0	0	0	0	-144
+divide N between	-100	100	0	0	0	0
+divide N equally	100	-100	0	0	0	0
+divide N with	144	0	0	0	0	-144
+divide among	0	81	0	0	0	-81
+divide among P	0	81	0	0	0	-81
+divide equally among	-100	100	0	0	0	0
+divide equally between	100	-100	0	0	0	0
+divide evenly	98	0	0	0	-98	0
+divide evenly among	98	0	0	0	-98	0
+divide it	99	1	0	0	-100	0
+divide it evenly	0	100	0	0	-100	0
+divide it with	99	-99	0	0	0	0
+divide the	2	17	0	-199	180	0
+divide the balance	0	-81	0	-99	180	0
+divide the bill	100	-100	0	0	0	0
+divide the last	-98	198	0	-100	0	0
+divide this	-100	100	0	0	0	0
+divide this equally	-100	100	0	0	0	0
+do	-103	-98	0	-98	0	298
+do i	0	-98	0	0	0	98
+do i owe	0	-98	0	0	0	98
+do not	-103	0	0	-98	0	201
+do not split	-103	0	0	-98	0	201
+each	-198	-200	960	-468	0	-95
+each $	-100	-100	398	-198	0	0
+each for	0	-100	198	-99	0	0
+each for P	0	-100	198	-99	0	0
+each pay	0	0	194	-100	0	-95
+each pay N	0	0	194	-100	0	-95
+each to	-98	0	170	-72	0	0
+each to P	-98	0	170	-72	0	0
+equally	102	394	-100	-100	-199	-97
+equally among	-95	95	0	0	0	0
+equally among P	-195	195	0	0	0	0
+equally among me	100	-100	0	0	0	0
+equally between	0	99	0	0	-99	0
+equally between P	-199	299	0	0	-99	0
+equally between me	200	-200	0	0	0	0
+equally just	-100	200	0	-100	0	0
+equally just between	-100	200	0	-100	0	0
+equally only	0	100	0	0	-100	0
+equally only between	0	100	0	0	-100	0
+equally with	297	-100	-100	0	0	-97
+equally with P	197	-100	0	0	0	-97
+equally with me	100	0	-100	0	0	0
+evenly	199	198	0	0	-297	-100
+evenly among	-2	200	0	0	-98	-100
+evenly among P	-100	200	0	0	0	-100
+evenly among me	98	0	0	0	-98	0
+evenly between	99	100	0	0	-199	0
+evenly between P	-100	199	0	0	-100	0
+evenly between me	199	-99	0	0	-99	0
+evenly only	-98	98	0	0	0	0
+evenly only between	-98	98	0	0	0	0
+evenly with	200	-200	0	0	0	0
+evenly with P	200	-200	0	0	0	0
+for	-199	-280	98	321	278	-219
+for P	-199	-199	197	321	98	-219
+for P $	0	0	-100	121	100	-120
+for P P	-99	0	0	0	99	0
+for P and	-100	-199	297	100	0	-99
+for P rest	0	0	0	100	-100	0
+for me	-100	-81	-99	100	180	0
+for me $	-100	0	-99	199	0	0
+for me and	0	-81	0	-99	180	0
+from	0	-100	0	127	0	-27
+from the	0	-100	0	127	0	-27
+from the last	0	-100	0	127	0	-27
+gave	0	0	0	-91	0	91
+gave me	0	0	0	-91	0	91
+gave me N	0	0	0	-91	0	91
+give	0	0	112	265	-100	-277
+give N	0	0	-100	279	0	-179
+give N for	0	0	-100	100	0	0
+give N to	0	0	0	179	0	-179
+give P	0	0	211	-14	-100	-97
+give P N	0	0	85	14	-100	0
+give P P	0	0	100	-100	0	0
+give P and	0	0	99	-99	0	0
+give P should	0	0	-73	170	0	-97
+how	0	-98	0	0	0	98
+how much	0	-98	0	0	0	98
+how much do	0	-98	0	0	0	98
+i	-97	-99	6	-124	198	115
+i owe	-96	-98	-94	-85	0	372
+i owe N	-96	0	0	-85	0	180
+i owe P	0	-98	-94	0	0	192
+i paid	-2	-99	0	161	100	-159
+i paid N	-2	-99	0	161	100	-159
+i pay	-99	0	0	-100	198	0
+i pay N	-99	0	0	-100	198	0
+i spent	100	98	100	-200	0	-98
+i spent N	100	98	100	-200	0	-98
+is	-199	-100	-100	99	321	-22
+is N	0	-100	-100	0	125	75
+is N $	0	0	0	0	-75	75
+is N split	0	-100	-100	0	200	0
+is for	-99	0	0	-100	198	0
+is for P	-99	0	0	-100	198	0
+is mine	-100	0	0	199	-2	-97
+is mine $	0	0	0	199	-199	0
+is mine split	-100	0	0	0	197	-97
+it	296	298	-100	-100	-199	-195
+it between	0	98	0	0	0	-98
+it between P	0	98	0	0	0	-98
+it equally	-2	199	0	0	-99	-97
+it equally between	-99	199	0	0	-99	0
+it equally with	97	0	0	0	0	-97
+it evenly	0	100	0	0	-100	0
+it evenly between	-100	199	0	0	-100	0
+it evenly with	100	-100	0	0	0	0
+it with	299	-99	-100	-100	0	0
+it with P	299	-99	-100	-100	0	0
+just	-100	200	0	-100	0	0
+just between	-100	200	0	-100	0	0
+just between P	-100	200	0	-100	0	0
+keep	-100	-81	-99	100	180	0
+keep N	0	-81	0	-99	180	0
+keep N for	0	-81	0	-99	180	0
+keep the	-100	0	-99	199	0	0
+keep the balance	-100	0	-99	199	0	0
+last	97	98	0	27	-96	-126
+last payment	97	98	0	27	-96	-126
+last payment N	0	-100	0	127	0	-27
+last payment among	-100	100	0	0	0	0
+last payment between	100	0	0	0	0	-100
+last payment equally	0	100	0	-100	0	0
+last payment evenly	2	-2	0	0	0	0
+last payment with	96	0	0	0	-96	0
+me	935	-779	-297	-30	180	-9
+me $	-100	0	-99	199	0	0
+me N	-100	-100	1	65	0	134
+me N $	-100	0	0	-34	0	134
+me N P	-100	0	0	100	0	0
+me N and	0	0	-99	99	0	0
+me N each	0	-100	100	0	0	0
+me P	540	-299	0	0	-98	-143
+me P $	241	-99	0	0	-98	-43
+me P P	199	-100	0	0	0	-100
+me P and	100	-100	0	0	0	0
+me and	595	-380	-198	-295	278	0
+me and P	595	-300	-198	-196	99	0
+me and divide	0	-81	0	-99	180	0
+mine	-298	0	-198	298	390	-193
+mine $	-198	0	-98	298	93	-95
+mine is	0	0	-100	0	100	0
+mine is N	0	0	-100	0	100	0
+mine split	-100	0	0	0	197	-97
+mine split the	-100	0	0	0	197	-97
+much	0	-98	0	0	0	98
+much do	0	-98	0	0	0	98
+much do i	0	-98	0	0	0	98
+my	0	-100	0	0	25	75
+my balance	0	0	0	0	-75	75
+my balance is	0	0	0	0	-75	75
+my share	0	-100	0	0	100	0
+my share is	0	-100	0	0	100	0
+not	-103	0	0	-98	0	201
+not split	-103	0	0	-98	0	201
+not split N	-23	0	0	-98	0	121
+not split P	-80	0	0	0	0	80
+of	-3	-81	98	0	81	-96
+of N	-3	-81	98	0	81	-96
+of N N	0	0	1	-1	0	0
+of N P	0	0	-1	97	0	-96
+of N between	-99	0	0	-96	195	0
+of N charge	-98	0	98	0	0	0
+of N keep	0	-81	0	0	81	0
+of N share	-4	100	0	0	-96	0
+of N split	199	-100	0	0	-99	0
+only	-98	198	0	0	-100	0
+only between	-98	198	0	0	-100	0
+only between P	-98	198	0	0	-100	0
+out	-3	-81	98	0	81	-96
+out of	-3	-81	98	0	81	-96
+out of N	-3	-81	98	0	81	-96
+owe	-96	-197	6	-85	0	372
+owe N	-96	0	0	-85	0	180
+owe N to	0	0	0	-85	0	85
+owe N with	-96	0	0	0	0	96
+owe P	0	-98	-94	0	0	192
+owe P $	0	-98	0	0	0	98
+owe P and	0	0	-94	0	0	94
+owe me	0	-100	100	0	0	0
+owe me N	0	-100	100	0	0	0
+owes	-100	0	-99	290	0	-91
+owes me	-100	0	-99	290	0	-91
+owes me N	-100	0	-99	290	0	-91
+paid	-2	-99	0	27	100	-26
+paid N	-2	-99	0	161	100	-159
+paid N N	-200	-99	0	361	0	-62
+paid N P	0	-100	200	-1	-99	0
+paid N between	-98	0	0	0	98	0
+paid N divide	99	1	0	0	-100	0
+paid N i	0	0	0	-100	100	0
+paid N mine	0	0	-100	0	100	0
+paid N my	0	-100	0	0	100	0
+paid N share	197	99	-100	0	-99	-97
+paid N split	1	99	0	-100	0	0
+paid me	0	0	0	-133	0	133
+paid me N	0	0	0	-133	0	133
+pay	-197	0	120	-42	100	20
+pay N	-197	0	120	-42	100	20
+pay N $	0	0	121	76	-99	-98
+pay N P	0	0	-100	100	0	0
+pay N each	0	0	98	-98	0	0
+pay N the	-99	0	0	-100	198	0
+pay N to	0	0	0	-20	0	20
+pay N with	-98	0	0	0	0	98
+payment	97	98	0	27	-96	-126
+payment N	0	-100	0	127	0	-27
+payment N to	0	-100	0	127	0	-27
+payment among	-100	100	0	0	0	0
+payment among P	-200	200	0	0	0	0
+payment among me	100	-100	0	0	0	0
+payment between	100	0	0	0	0	-100
+payment between me	100	0	0	0	0	-100
+payment equally	0	100	0	-100	0	0
+payment equally just	0	100	0	-100	0	0
+payment evenly	2	-2	0	0	0	0
+payment evenly between	99	-99	0	0	0	0
+payment evenly only	-98	98	0	0	0	0
+payment with	96	0	0	0	-96	0
+payment with P	96	0	0	0	-96	0
+pays	0	0	0	210	0	-210
+pays N	0	0	0	210	0	-210
+pays N $	0	0	0	115	0	-115
+pays N rest	0	0	0	95	0	-95
+per	0	-99	297	-100	0	-99
+per person	0	-99	297	-100	0	-99
+per person for	0	-99	297	-100	0	-99
+person	0	-99	297	-100	0	-99
+person for	0	-99	297	-100	0	-99
+person for P	0	-99	297	-100	0	-99
+please	-98	0	0	-114	0	212
+please pay	-98	0	0	-114	0	212
+please pay N	-98	0	0	-114	0	212
+refund	-132	-95	0	-162	0	389
+refund N	-132	0	0	-162	0	294
+refund N $	0	0	0	-99	0	99
+refund N to	0	0	0	-63	0	63
+refund N with	-132	0	0	0	0	132
+refund P	0	-95	0	0	0	95
+refund P and	0	-95	0	0	0	95
+remaining	-100	0	0	0	197	-97
+remaining with	-100	0	0	0	197	-97
+remaining with P	-100	0	0	0	197	-97
+rest	-99	-100	-100	294	99	-95
+rest between	0	-100	-100	0	200	0
+rest between P	0	-100	-100	0	200	0
+rest is	-99	0	0	99	-1	0
+rest is for	-99	0	0	-100	198	0
+rest is mine	0	0	0	199	-199	0
+rest mine	0	0	0	195	-100	-95
+rest mine $	0	0	0	195	-100	-95
+send	-189	0	0	-191	0	379
+send N	-97	0	0	-191	0	288
+send N $	0	0	0	-97	0	97
+send N to	0	0	0	-93	0	93
+send N with	-97	0	0	0	0	97
+send P	-91	0	0	0	0	91
+send P and	-91	0	0	0	0	91
+share	364	194	-100	-100	-95	-264
+share N	91	0	0	0	0	-91
+share N with	91	0	0	0	0	-91
+share between	196	0	0	-100	-96	0
+share between me	196	0	0	-100	-96	0
+share is	0	-100	0	0	100	0
+share is N	0	-100	0	0	100	0
+share it	97	199	-100	0	-99	-97
+share it equally	97	99	0	0	-99	-97
+share it evenly	-100	100	0	0	0	0
+share it with	100	0	-100	0	0	0
+share the	-95	95	0	0	0	0
+share the bill	-95	95	0	0	0	0
+share with	76	0	0	0	0	-76
+share with P	76	0	0	0	0	-76
+should	0	0	-75	271	-99	-97
+should pay	0	0	-75	271	-99	-97
+should pay N	0	0	-75	271	-99	-97
+spent	100	98	100	-200	0	-98
+spent N	100	98	100	-200	0	-98
+spent N P	0	0	100	-100	0	0
+spent N share	100	0	0	-100	0	0
+spent N split	0	98	0	0	0	-98
+split	232	-1	-97	-185	102	-51
+split $	0	-98	0	0	0	98
+split N	60	-1	102	-85	-2	-74
+split N $	-89	0	-97	-81	0	267
+split N N	0	-100	198	-3	97	-192
+split N P	-100	0	0	197	0	-98
+split N among	0	99	-99	0	0	0
+split N between	98	0	0	0	-98	0
+split N give	0	0	100	-100	0	0
+split N i	-99	0	0	0	99	0
+split N to	0	0	0	-98	0	98
+split N with	250	0	0	0	-100	-150
+split P	-80	0	0	0	0	80
+split P and	-80	0	0	0	0	80
+split evenly	-1	100	0	0	-99	0
+split evenly among	-100	100	0	0	0	0
+split evenly between	99	0	0	0	-99	0
+split it	100	97	0	-100	0	-98
+split it between	0	98	0	0	0	-98
+split it equally	-99	99	0	0	0	0
+split it evenly	100	-100	0	0	0	0
+split it with	100	0	0	-100	0	0
+split the	-4	-99	-100	0	301	-97
+split the last	96	0	0	0	-96	0
+split the remaining	-100	0	0	0	197	-97
+split the rest	0	-100	-100	0	200	0
+split this	100	0	-100	0	0	0
+split this equally	100	0	-100	0	0	0
+split with	57	0	0	0	0	-57
+split with P	57	0	0	0	0	-57
+the	-97	13	-199	226	380	-323
+the balance	-100	-81	-99	100	180	0
+the balance among	0	-81	0	-99	180	0
+the balance for	-100	0	-99	199	0	0
+the bill	104	95	0	0	-100	-100
+the bill equally	4	95	0	0	-100	0
+the bill evenly	100	0	0	0	0	-100
+the last	97	98	0	27	-96	-126
+the last payment	97	98	0	27	-96	-126
+the remaining	-100	0	0	0	197	-97
+the remaining with	-100	0	0	0	197	-97
+the rest	-99	-100	-100	99	199	0
+the rest between	0	-100	-100	0	200	0
+the rest is	-99	0	0	99	-1	0
+this	93	100	-100	0	0	-93
+this equally	0	100	-100	0	0	0
+this equally between	-100	100	0	0	0	0
+this equally with	100	0	-100	0	0	0
+this with	93	0	0	0	0	-93
+this with P	93	0	0	0	0	-93
+to	-98	-100	-28	311	-99	14
+to P	-98	-100	-28	311	-99	14
+to P $	0	0	-27	-150	0	176
+to P P	-98	-100	-1	199	0	0
+to P and	0	0	0	262	-99	-163
+with	978	-398	-200	-100	1	-281
+with P	878	-398	-100	-100	1	-281
+with P $	-91	-99	0	0	1	188
+with P P	413	-100	-100	-100	0	-113
+with P and	556	-200	0	0	0	-356
+with me	100	0	-100	0	0	0
+with me and	100	0	-100	0	0	0

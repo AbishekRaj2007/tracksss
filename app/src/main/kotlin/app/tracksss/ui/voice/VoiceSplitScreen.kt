@@ -88,7 +88,7 @@ internal fun VoiceSplitScreen(
     onSave: suspend (PaymentItem, Allocation, Map<String, Long>) -> Boolean,
     onQueue: suspend (Money, Allocation, Map<String, Long>, Long) -> Boolean,
     onSaved: (Long?) -> Unit,
-    listen: suspend (Context, () -> Unit, (String) -> Unit) -> Heard = ::hear
+    listen: (suspend (Context, () -> Unit, (String) -> Unit) -> Heard)? = null
 ) {
     val context = LocalContext.current
     val lifecycle = (LocalActivity.current as LifecycleOwner).lifecycle
@@ -180,9 +180,19 @@ internal fun VoiceSplitScreen(
         if (!resumed || mode == Mode.IDLE) return@LaunchedEffect
         val confirming = activeMode == Mode.CONFIRM
         if (confirming) withContext(Dispatchers.Main) { delay(650) }
-        val result = listen(context, { ready = true }) { words ->
+        val onReady = { ready = true }
+        val onPartial = { words: String ->
             if (resumed && mode == activeMode) partial = words
         }
+        // Only offer names during dictation. Confirmation always requires a separate, explicit final result.
+        val hints = if (confirming) {
+            emptyList()
+        } else {
+            listOf("split", "rupees", "equally", "rest mine") + identities.keys.filter { name ->
+                name.length in 2..40 && name.all { it.isLetter() || it == ' ' }
+            }.take(40)
+        }
+        val result = listen?.invoke(context, onReady, onPartial) ?: hear(context, hints, onReady, onPartial)
         if (!resumed || mode != activeMode) return@LaunchedEffect
         mode = Mode.IDLE
         if (!confirming && result.error != null && partial.isNotBlank()) transcript = partial
@@ -235,6 +245,11 @@ internal fun VoiceSplitScreen(
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Text(
+                        stringResource(R.string.voice_engine),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
                         stringResource(status),
                         style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center
@@ -258,6 +273,13 @@ internal fun VoiceSplitScreen(
             if (preview != null) {
                 SharesPanel(preview.allocation)
                 Text(transcript, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val newNames = preview.allocation.others.map { it.first }.filterNot { it in preview.people }
+                if (newNames.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.voice_new_people, newNames.joinToString(", ")),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
                 if (preview.payment == null && target != null) {
                     Text(stringResource(R.string.voice_mismatch), color = MaterialTheme.colorScheme.error)
                 }
@@ -273,6 +295,15 @@ internal fun VoiceSplitScreen(
                     enabled = mode != Mode.SAVING && (preview.payment?.let { it in choices } ?: (target == null))
                 ) {
                     mode = Mode.SAVING
+                }
+                LinkButton(onClick = {
+                    mode = Mode.IDLE
+                    partial = ""
+                    submitted = ""
+                    message = null
+                    review = null
+                }, enabled = mode != Mode.SAVING) {
+                    Text(stringResource(R.string.voice_edit))
                 }
                 OutlineButton(onClick = {
                     selected = null

@@ -369,4 +369,12 @@
     <string name="settlements_owes_you_amount">Owes you %1$s</string>
     <string name="settlements_you_owe_amount">You owe %1$s</string>
     <string name="settlements_message">Hi %1$s, here’s our Tracksss statement for %2$s.\n\nOpening balance · %3$s\nClosing balance · %4$s</string>
+    <string name="show_settlement_activity">View breakdown</string>
+    <string name="hide_settlement_activity">Hide breakdown</string>
+    <string name="settlement_no_activity">No entries this month.</string>
+    <string name="settlement_activity_legend">+ moves the balance in your favour. − moves it in your friend’s favour.</string>
+    <string name="settlement_share_activity">Monthly breakdown\n+ moves the balance in my favour. − moves it in yours.</string>
+    <string name="settlement_include_activity">Include monthly breakdown</string>
+    <string name="settlement_repayment">Repayment</string>
+    <string name="settlement_plus_amount">+%1$s</string>
 </resources>

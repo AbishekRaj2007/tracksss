@@ -51,7 +51,7 @@ Voice uses Android’s on-device English recognizer and a small local model for 
 
 Tracksss has no internet permission. Its ledger, voice interpretation, and statement previews stay on the device. SMS and notification access are optional, and Tracksss only processes app notifications from sources you allow. The app does not store voice recordings or transcripts.
 
-Sharing is explicit. A WhatsApp preview contains the selected friend’s opening and closing balances for that month. You choose the recipient and send the message in WhatsApp.
+Sharing is explicit. A WhatsApp preview contains the selected friend’s opening and closing balances for that month. You can opt in to include their itemised activity. You choose the recipient and send the message in WhatsApp.
 
 ## Build locally
 

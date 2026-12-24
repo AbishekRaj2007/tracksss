@@ -1,6 +1,8 @@
 package app.tracksss.data
 
 import app.tracksss.core.Money
+import app.tracksss.core.parse.Direction
+import app.tracksss.core.parse.PaymentKind
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
@@ -40,12 +42,22 @@ class MonthlySettlementTest {
         assertEquals(Money(4000), byName.getValue("Mira").owedToYou)
         assertEquals(Money(9000), byName.getValue("Ravi").youOwe)
         assertEquals(Money(0), byName.getValue("Dev").closing)
+        val activity = byName.getValue("Mira").activity
+        assertEquals(listOf(2000L, -3000L), activity.map { it.entry.amountPaise })
+        assertEquals(listOf(PaymentKind.NORMAL, PaymentKind.REPAYMENT), activity.map { it.item.kind })
+        assertEquals(listOf(1L, 1L), activity.map { it.entry.personId })
+        assertEquals(2, byName.getValue("Dev").activity.size)
     }
 
-    private fun entry(person: Long, date: String, amount: Long) = LedgerEntryEntity(
-        personId = person,
-        paymentId = 1,
-        amountPaise = amount,
-        occurredAt = LocalDate.parse(date).atStartOfDay(zone).toInstant().toEpochMilli()
-    )
+    private fun entry(person: Long, date: String, amount: Long): LoanEntry {
+        val time = LocalDate.parse(date).atStartOfDay(zone).toInstant().toEpochMilli()
+        val entry = LedgerEntryEntity(personId = person, paymentId = 1, amountPaise = amount, occurredAt = time)
+        val kind = if (amount > 0) PaymentKind.NORMAL else PaymentKind.REPAYMENT
+        val direction = if (amount > 0) Direction.DEBIT else Direction.CREDIT
+        val payment = PaymentEntity(
+            id = 1, amountPaise = 12000, direction = direction, kind = kind, occurredAt = time,
+            accountEnding = null, counterparty = "Cafe", reference = null, origin = PaymentOrigin.MANUAL
+        )
+        return LoanEntry(entry, PaymentItem(payment, "Cafe", kind, null, listOf(entry)))
+    }
 }

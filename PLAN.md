@@ -100,6 +100,15 @@ Received 400 from Ravi. Is this a repayment?
 [ Yes ]   [ No ]
 ```
 
+### macOS dashboard
+
+The desktop companion reads an exported Android JSON backup on the Mac. It offers a
+monthly overview with trends and category drill-down, a filterable transaction table,
+and per-friend opening and closing balances with itemised entries. The app sandbox
+grants read access to files chosen by the user. Imported records stay in memory and
+the interface shows the backup timestamp. It uses the Mac’s time zone for month
+boundaries. See the README for the native build command.
+
 ### Monthly settlements
 
 Open People → Monthly settlements to review the net amount owed in either direction.

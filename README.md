@@ -53,6 +53,25 @@ Tracksss has no internet permission. Its ledger, voice interpretation, and state
 
 Sharing is explicit. A WhatsApp preview contains the selected friend’s opening and closing balances for that month. You can opt in to include their itemised activity. You choose the recipient and send the message in WhatsApp.
 
+## macOS dashboard
+
+The native desktop app opens a Tracksss JSON backup and shows monthly spending, a
+searchable transaction table, and itemised friend statements. It starts with sample data.
+Choose **Open backup** to view a file exported from the Android app. Imported records
+stay in memory until you clear them or quit. The dashboard uses your Mac’s current
+time zone to group transactions into months.
+
+Build with macOS Command Line Tools and a compatible macOS SDK. The build runs ledger
+checks and creates an ad hoc signed bundle for the current Mac architecture.
+
+```bash
+./desktop/build.sh
+open build/desktop/Tracksss.app
+```
+
+On systems with several installed SDKs, set `TRACKSSS_SDK` to a compatible SDK path
+when the default SDK and compiler disagree. The bundle requires macOS 14 or later.
+
 ## Build locally
 
 Use **JDK 21** and the **Android SDK Platform 37.2**. The Gradle wrapper manages Gradle. The app supports Android 8.0 and later.

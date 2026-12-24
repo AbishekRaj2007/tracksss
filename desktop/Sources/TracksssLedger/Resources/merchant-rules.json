@@ -1,0 +1,1082 @@
+[
+  {
+    "name": "SWIGGY",
+    "category": "FOOD",
+    "joined": true
+  },
+  {
+    "name": "ZOMATO",
+    "category": "FOOD",
+    "joined": true
+  },
+  {
+    "name": "DOMINOS",
+    "category": "FOOD",
+    "joined": true
+  },
+  {
+    "name": "PIZZA HUT",
+    "category": "FOOD",
+    "joined": true
+  },
+  {
+    "name": "MCDONALDS",
+    "category": "FOOD",
+    "joined": true
+  },
+  {
+    "name": "KFC",
+    "category": "FOOD",
+    "joined": true
+  },
+  {
+    "name": "BURGER KING",
+    "category": "FOOD",
+    "joined": true
+  },
+  {
+    "name": "STARBUCKS",
+    "category": "FOOD",
+    "joined": true
+  },
+  {
+    "name": "SUBWAY",
+    "category": "FOOD",
+    "joined": true
+  },
+  {
+    "name": "EATCLUB",
+    "category": "FOOD",
+    "joined": true
+  },
+  {
+    "name": "CHAAYOS",
+    "category": "FOOD",
+    "joined": true
+  },
+  {
+    "name": "HALDIRAMS",
+    "category": "FOOD",
+    "joined": true
+  },
+  {
+    "name": "SWIGGY INSTAMART",
+    "category": "GROCERIES",
+    "joined": true
+  },
+  {
+    "name": "INSTAMART",
+    "category": "GROCERIES",
+    "joined": true
+  },
+  {
+    "name": "BLINKIT",
+    "category": "GROCERIES",
+    "joined": true
+  },
+  {
+    "name": "ZEPTO",
+    "category": "GROCERIES",
+    "joined": true
+  },
+  {
+    "name": "BIGBASKET",
+    "category": "GROCERIES",
+    "joined": true
+  },
+  {
+    "name": "BIG BASKET",
+    "category": "GROCERIES",
+    "joined": true
+  },
+  {
+    "name": "DMART",
+    "category": "GROCERIES",
+    "joined": true
+  },
+  {
+    "name": "JIOMART",
+    "category": "GROCERIES",
+    "joined": true
+  },
+  {
+    "name": "RELIANCE FRESH",
+    "category": "GROCERIES",
+    "joined": true
+  },
+  {
+    "name": "RELIANCE SMART",
+    "category": "GROCERIES",
+    "joined": true
+  },
+  {
+    "name": "GROFERS",
+    "category": "GROCERIES",
+    "joined": true
+  },
+  {
+    "name": "LICIOUS",
+    "category": "GROCERIES",
+    "joined": true
+  },
+  {
+    "name": "COUNTRY DELIGHT",
+    "category": "GROCERIES",
+    "joined": true
+  },
+  {
+    "name": "BBNOW",
+    "category": "GROCERIES",
+    "joined": true
+  },
+  {
+    "name": "BBDAILY",
+    "category": "GROCERIES",
+    "joined": true
+  },
+  {
+    "name": "UBER",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "OLA",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "OLACABS",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "RAPIDO",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "IRCTC",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "REDBUS",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "MAKEMYTRIP",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "GOIBIBO",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "CLEARTRIP",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "IXIGO",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "INDIGO",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "AIR INDIA",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "OYO",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "AIRBNB",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "FASTAG",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "INDIAN OIL",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "INDIANOIL",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "HPCL",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "BPCL",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "NAMMA YATRI",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "BMTC",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "ABHIBUS",
+    "category": "TRAVEL",
+    "joined": true
+  },
+  {
+    "name": "AMAZON",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "FLIPKART",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "MYNTRA",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "AJIO",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "MEESHO",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "SNAPDEAL",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "DECATHLON",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "IKEA",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "CROMA",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "LIFESTYLE",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "WESTSIDE",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "ZUDIO",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "LENSKART",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "FIRSTCRY",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "RELIANCE DIGITAL",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "RELIANCE TRENDS",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "TATA CLIQ",
+    "category": "SHOPPING",
+    "joined": true
+  },
+  {
+    "name": "AIRTEL",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "JIO",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "VODAFONE",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "BSNL",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "ACT FIBERNET",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "TATA POWER",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "BESCOM",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "TANGEDCO",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "TNEB",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "MSEDCL",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "TATA PLAY",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "HATHWAY",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "INDANE",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "BHARAT GAS",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "HP GAS",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "LIC",
+    "category": "BILLS",
+    "joined": true
+  },
+  {
+    "name": "APOLLO",
+    "category": "HEALTH",
+    "joined": true
+  },
+  {
+    "name": "PHARMEASY",
+    "category": "HEALTH",
+    "joined": true
+  },
+  {
+    "name": "NETMEDS",
+    "category": "HEALTH",
+    "joined": true
+  },
+  {
+    "name": "TATA 1MG",
+    "category": "HEALTH",
+    "joined": true
+  },
+  {
+    "name": "1MG",
+    "category": "HEALTH",
+    "joined": true
+  },
+  {
+    "name": "PRACTO",
+    "category": "HEALTH",
+    "joined": true
+  },
+  {
+    "name": "MEDPLUS",
+    "category": "HEALTH",
+    "joined": true
+  },
+  {
+    "name": "CULTFIT",
+    "category": "HEALTH",
+    "joined": true
+  },
+  {
+    "name": "CULT FIT",
+    "category": "HEALTH",
+    "joined": true
+  },
+  {
+    "name": "UDEMY",
+    "category": "EDUCATION",
+    "joined": true
+  },
+  {
+    "name": "COURSERA",
+    "category": "EDUCATION",
+    "joined": true
+  },
+  {
+    "name": "UNACADEMY",
+    "category": "EDUCATION",
+    "joined": true
+  },
+  {
+    "name": "BYJUS",
+    "category": "EDUCATION",
+    "joined": true
+  },
+  {
+    "name": "NETFLIX",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "SPOTIFY",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "HOTSTAR",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "JIOHOTSTAR",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "BOOKMYSHOW",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "SONYLIV",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "ZEE5",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "YOUTUBE",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "PVR",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "INOX",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "PRIME VIDEO",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "AMAZON PRIME",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "AMAZON PRIME VIDEO",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "STEAM",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "PLAYSTATION",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "GAANA",
+    "category": "ENTERTAINMENT",
+    "joined": true
+  },
+  {
+    "name": "NYKAA",
+    "category": "PERSONAL_CARE",
+    "joined": true
+  },
+  {
+    "name": "URBAN COMPANY",
+    "category": "PERSONAL_CARE",
+    "joined": true
+  },
+  {
+    "name": "URBANCLAP",
+    "category": "PERSONAL_CARE",
+    "joined": true
+  },
+  {
+    "name": "NATURALS",
+    "category": "PERSONAL_CARE",
+    "joined": true
+  },
+  {
+    "name": "LAKME",
+    "category": "PERSONAL_CARE",
+    "joined": true
+  },
+  {
+    "name": "RESTAURANT",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "CAFE",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "BAKERY",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "BAKERS",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "SWEETS",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "TEA",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "COFFEE",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "CANTEEN",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "MESS",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "TIFFIN",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "TIFFINS",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "BIRYANI",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "DHABA",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "JUICE",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "PIZZA",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "FOODS",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "EATERY",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "KITCHEN",
+    "category": "FOOD",
+    "joined": false
+  },
+  {
+    "name": "SUPERMARKET",
+    "category": "GROCERIES",
+    "joined": false
+  },
+  {
+    "name": "SUPER MARKET",
+    "category": "GROCERIES",
+    "joined": false
+  },
+  {
+    "name": "GROCERY",
+    "category": "GROCERIES",
+    "joined": false
+  },
+  {
+    "name": "GROCERIES",
+    "category": "GROCERIES",
+    "joined": false
+  },
+  {
+    "name": "KIRANA",
+    "category": "GROCERIES",
+    "joined": false
+  },
+  {
+    "name": "PROVISION",
+    "category": "GROCERIES",
+    "joined": false
+  },
+  {
+    "name": "PROVISIONS",
+    "category": "GROCERIES",
+    "joined": false
+  },
+  {
+    "name": "DAIRY",
+    "category": "GROCERIES",
+    "joined": false
+  },
+  {
+    "name": "MILK",
+    "category": "GROCERIES",
+    "joined": false
+  },
+  {
+    "name": "VEGETABLES",
+    "category": "GROCERIES",
+    "joined": false
+  },
+  {
+    "name": "FRUITS",
+    "category": "GROCERIES",
+    "joined": false
+  },
+  {
+    "name": "HYPERMARKET",
+    "category": "GROCERIES",
+    "joined": false
+  },
+  {
+    "name": "METRO",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "PETROL",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "PETROLEUM",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "FUEL",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "FUELS",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "FILLING STATION",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "SERVICE STATION",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "PARKING",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "TOLL",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "TAXI",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "CABS",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "TRAVELS",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "RAILWAY",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "RAILWAYS",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "AIRLINES",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "BUS",
+    "category": "TRAVEL",
+    "joined": false
+  },
+  {
+    "name": "TEXTILES",
+    "category": "SHOPPING",
+    "joined": false
+  },
+  {
+    "name": "GARMENTS",
+    "category": "SHOPPING",
+    "joined": false
+  },
+  {
+    "name": "FASHION",
+    "category": "SHOPPING",
+    "joined": false
+  },
+  {
+    "name": "FOOTWEAR",
+    "category": "SHOPPING",
+    "joined": false
+  },
+  {
+    "name": "ELECTRONICS",
+    "category": "SHOPPING",
+    "joined": false
+  },
+  {
+    "name": "MALL",
+    "category": "SHOPPING",
+    "joined": false
+  },
+  {
+    "name": "SILKS",
+    "category": "SHOPPING",
+    "joined": false
+  },
+  {
+    "name": "JEWELLERS",
+    "category": "SHOPPING",
+    "joined": false
+  },
+  {
+    "name": "ELECTRICITY",
+    "category": "BILLS",
+    "joined": false
+  },
+  {
+    "name": "BROADBAND",
+    "category": "BILLS",
+    "joined": false
+  },
+  {
+    "name": "RECHARGE",
+    "category": "BILLS",
+    "joined": false
+  },
+  {
+    "name": "PREPAID",
+    "category": "BILLS",
+    "joined": false
+  },
+  {
+    "name": "POSTPAID",
+    "category": "BILLS",
+    "joined": false
+  },
+  {
+    "name": "GAS",
+    "category": "BILLS",
+    "joined": false
+  },
+  {
+    "name": "WATER BOARD",
+    "category": "BILLS",
+    "joined": false
+  },
+  {
+    "name": "DTH",
+    "category": "BILLS",
+    "joined": false
+  },
+  {
+    "name": "INSURANCE",
+    "category": "BILLS",
+    "joined": false
+  },
+  {
+    "name": "RENT",
+    "category": "RENT",
+    "joined": false
+  },
+  {
+    "name": "HOSTEL",
+    "category": "RENT",
+    "joined": false
+  },
+  {
+    "name": "PG",
+    "category": "RENT",
+    "joined": false
+  },
+  {
+    "name": "PHARMACY",
+    "category": "HEALTH",
+    "joined": false
+  },
+  {
+    "name": "MEDICAL",
+    "category": "HEALTH",
+    "joined": false
+  },
+  {
+    "name": "MEDICALS",
+    "category": "HEALTH",
+    "joined": false
+  },
+  {
+    "name": "MEDICINES",
+    "category": "HEALTH",
+    "joined": false
+  },
+  {
+    "name": "HOSPITAL",
+    "category": "HEALTH",
+    "joined": false
+  },
+  {
+    "name": "CLINIC",
+    "category": "HEALTH",
+    "joined": false
+  },
+  {
+    "name": "DIAGNOSTICS",
+    "category": "HEALTH",
+    "joined": false
+  },
+  {
+    "name": "DENTAL",
+    "category": "HEALTH",
+    "joined": false
+  },
+  {
+    "name": "GYM",
+    "category": "HEALTH",
+    "joined": false
+  },
+  {
+    "name": "FITNESS",
+    "category": "HEALTH",
+    "joined": false
+  },
+  {
+    "name": "SCHOOL",
+    "category": "EDUCATION",
+    "joined": false
+  },
+  {
+    "name": "COLLEGE",
+    "category": "EDUCATION",
+    "joined": false
+  },
+  {
+    "name": "UNIVERSITY",
+    "category": "EDUCATION",
+    "joined": false
+  },
+  {
+    "name": "TUITION",
+    "category": "EDUCATION",
+    "joined": false
+  },
+  {
+    "name": "ACADEMY",
+    "category": "EDUCATION",
+    "joined": false
+  },
+  {
+    "name": "BOOK SHOP",
+    "category": "EDUCATION",
+    "joined": false
+  },
+  {
+    "name": "BOOKS",
+    "category": "EDUCATION",
+    "joined": false
+  },
+  {
+    "name": "STATIONERY",
+    "category": "EDUCATION",
+    "joined": false
+  },
+  {
+    "name": "STATIONERS",
+    "category": "EDUCATION",
+    "joined": false
+  },
+  {
+    "name": "CINEMA",
+    "category": "ENTERTAINMENT",
+    "joined": false
+  },
+  {
+    "name": "CINEMAS",
+    "category": "ENTERTAINMENT",
+    "joined": false
+  },
+  {
+    "name": "THEATRE",
+    "category": "ENTERTAINMENT",
+    "joined": false
+  },
+  {
+    "name": "MULTIPLEX",
+    "category": "ENTERTAINMENT",
+    "joined": false
+  },
+  {
+    "name": "GAMES",
+    "category": "ENTERTAINMENT",
+    "joined": false
+  },
+  {
+    "name": "SALON",
+    "category": "PERSONAL_CARE",
+    "joined": false
+  },
+  {
+    "name": "SPA",
+    "category": "PERSONAL_CARE",
+    "joined": false
+  },
+  {
+    "name": "PARLOUR",
+    "category": "PERSONAL_CARE",
+    "joined": false
+  },
+  {
+    "name": "BEAUTY",
+    "category": "PERSONAL_CARE",
+    "joined": false
+  },
+  {
+    "name": "SMS CHARGES",
+    "category": "FEES",
+    "joined": false
+  },
+  {
+    "name": "CHARGES",
+    "category": "FEES",
+    "joined": false
+  },
+  {
+    "name": "ANNUAL FEE",
+    "category": "FEES",
+    "joined": false
+  },
+  {
+    "name": "PENALTY",
+    "category": "FEES",
+    "joined": false
+  },
+  {
+    "name": "GST",
+    "category": "FEES",
+    "joined": false
+  },
+  {
+    "name": "LATE FEE",
+    "category": "FEES",
+    "joined": false
+  }
+]

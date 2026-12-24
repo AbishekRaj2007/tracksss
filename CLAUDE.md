@@ -68,8 +68,8 @@ adb emu sms send VM-TESTBK "Rs.320.00 debited from A/c XX1234 to SWIGGY. Ref 000
 ## Rules that must not be broken
 
 ### Privacy
-- Never add the `INTERNET` permission, or any analytics, ads or crash reporting library. Check the merged
-  manifest after adding a dependency.
+- Network access is for user-started Mac sync over local Wi-Fi. Keep cleartext disabled and the sync API
+  read-only. Never add analytics, ads, crash reporting or a cloud data service.
 - Never commit real bank messages, account numbers, names, balances or reference numbers. Replace them
   with made-up values **before** writing them to a file.
 - Never log message text, amounts, names or account numbers, including in debug builds.

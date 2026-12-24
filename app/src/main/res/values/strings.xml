@@ -10,7 +10,7 @@
     <string name="tab_people">People</string>
 
     <string name="access_title">Track payments automatically</string>
-    <string name="access_reason">Tracksss reads your bank\'s SMS alerts to record payments for you. Messages stay on this phone, and the app has no internet access.</string>
+    <string name="access_reason">Tracksss reads your bank\'s SMS alerts to record payments for you. Messages stay on this phone. Optional Mac sync shares ledger records over local Wi-Fi.</string>
     <string name="access_blocked">Android is blocking SMS access.\n\n1. Open settings below.\n2. If there is a ⋮ menu at the top right, tap it and choose Allow restricted settings.\n3. Tap Permissions, then SMS, then Allow.\n4. Come back here.</string>
     <string name="allow_sms">Allow SMS access</string>
     <string name="open_settings">Open settings</string>
@@ -377,4 +377,18 @@
     <string name="settlement_include_activity">Include monthly breakdown</string>
     <string name="settlement_repayment">Repayment</string>
     <string name="settlement_plus_amount">+%1$s</string>
+    <string name="local_sync_title">Mac sync</string>
+    <string name="local_sync_explanation">Connect your Mac to the same Wi-Fi. Tracksss sends a read-only copy of your ledger directly to the Mac.</string>
+    <string name="local_sync_keep_open">Keep this screen open. In Tracksss on your Mac, choose Connect phone and enter the address shown below.</string>
+    <string name="local_sync_address">Address · %1$s</string>
+    <string name="local_sync_fingerprint">Fingerprint · %1$s</string>
+    <string name="local_sync_code">Pairing code · %1$s</string>
+    <string name="local_sync_last">Last synced · %1$s</string>
+    <string name="local_sync_starting">Starting local sync…</string>
+    <string name="local_sync_no_wifi">Connect to a Wi-Fi network with a private IPv4 address and try again.</string>
+    <string name="local_sync_failed">Could not start local sync. Check Wi-Fi and try again.</string>
+    <string name="local_sync_too_many">Sync stopped after five incorrect pairing attempts. Start again for a new code.</string>
+    <string name="local_sync_permission">Allow local network access in Android settings to use Mac sync.</string>
+    <string name="local_sync_start">Start Mac sync</string>
+    <string name="local_sync_stop">Stop sync</string>
 </resources>

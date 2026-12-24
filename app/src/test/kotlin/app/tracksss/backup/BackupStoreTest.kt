@@ -84,6 +84,22 @@ class BackupStoreTest {
         assertEquals(mapOf("Mira" to Money(16000)), new.balances())
     }
 
+    @Test
+    fun dashboardSnapshotIncludesLedgerButOmitsPrivateBackupFields() = runTest {
+        old.fill()
+        val snapshot = old.store.dashboardSnapshot(at = 42)
+        val json = JSONObject(snapshot.decodeToString())
+        assertEquals(42L, json.getLong("createdAt"))
+        assertEquals(1, json.getInt("tracksssBackup"))
+        val tables = json.getJSONObject("tables")
+        assertEquals(setOf("payment", "person", "ledger_entry", "merchant"), tables.keys().asSequence().toSet())
+        val payment = tables.getJSONArray("payment").getJSONObject(0)
+        assertTrue(payment.has("amountPaise"))
+        assertTrue(!payment.has("accountEnding") && !payment.has("reference"))
+        assertEquals(old.items().size, tables.getJSONArray("payment").length())
+        assertEquals(old.db.loans().entries().size, tables.getJSONArray("ledger_entry").length())
+    }
+
     private suspend fun backup(): ByteArray {
         old.fill()
         return old.store.create(setOf("com.example.pay"), at = 42)

@@ -64,6 +64,28 @@ class BackupStore(private val db: TracksssDatabase) {
         return bytes.toByteArray()
     }
 
+    /** Keep raw alerts, bank references and account endings on the phone. */
+    suspend fun dashboardSnapshot(at: Long): ByteArray = db.withTransaction {
+        val output = ByteArrayOutputStream()
+        JsonWriter(output.writer()).use { json ->
+            json.beginObject()
+            json.name(FORMAT).value(FORMAT_VERSION)
+            json.name(CREATED).value(at)
+            json.name(DATABASE).value(sql.version)
+            json.name(TABLES).beginObject()
+            dashboardColumns.forEach { (table, columns) ->
+                json.name(table).beginArray()
+                sql.query("SELECT $columns FROM $table ORDER BY 1").use { rows ->
+                    while (rows.moveToNext()) json.row(rows)
+                }
+                json.endArray()
+            }
+            json.endObject()
+            json.endObject()
+        }
+        output.toByteArray()
+    }
+
     private fun JsonWriter.row(cursor: Cursor) {
         beginObject()
         for (i in 0 until cursor.columnCount) {
@@ -193,6 +215,14 @@ class BackupStore(private val db: TracksssDatabase) {
         const val TABLES = "tables"
 
         /** A table comes after the ones it refers to. */
+        val dashboardColumns = linkedMapOf(
+            "payment" to
+                "id, amountPaise, direction, kind, occurredAt, counterparty, category, inCash, possibleDuplicateOf",
+            "person" to "id, name",
+            "ledger_entry" to "id, personId, paymentId, amountPaise, occurredAt",
+            "merchant" to "merchantKey, name, category, ownAccount"
+        )
+
         val tables = listOf(
             "payment",
             "alert",

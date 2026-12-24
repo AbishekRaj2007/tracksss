@@ -21,6 +21,7 @@ import app.tracksss.ingest.ScanWorker
 import app.tracksss.lock.AppLock
 import app.tracksss.notify.DueWorker
 import app.tracksss.notify.Notifier
+import app.tracksss.sync.LocalSync
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -101,6 +102,14 @@ class TracksssApp : Application() {
     }
 
     private val backups by lazy { BackupStore(database) }
+
+    internal val localSync by lazy {
+        LocalSync(
+            this,
+            database.invalidationTracker.createFlow("payment", "person", "ledger_entry", "merchant"),
+            backups::dashboardSnapshot
+        )
+    }
 
     val files by lazy {
         FileActions(

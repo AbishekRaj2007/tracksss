@@ -28,6 +28,7 @@ import app.tracksss.ui.OpenRequest
 import app.tracksss.ui.SmsAccess
 import app.tracksss.ui.TracksssTheme
 import app.tracksss.ui.TracksssUi
+import app.tracksss.ui.settings.LocalSyncPanel
 import app.tracksss.ui.settings.SettingsControls
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -142,7 +143,8 @@ class MainActivity : ComponentActivity() {
         onBackUp = { chooseBackupFile.launch("tracksss-backup-${LocalDate.now()}.json") },
         // Some file apps don't know what kind of file a backup is, so any can be picked. It is checked after that.
         onRestore = { openBackupFile.launch(arrayOf("*/*")) },
-        onExport = { chooseCsvFile.launch("tracksss-payments-${LocalDate.now()}.csv") }
+        onExport = { chooseCsvFile.launch("tracksss-payments-${LocalDate.now()}.csv") },
+        localSync = { LocalSyncPanel(app.localSync) }
     )
 
     /**

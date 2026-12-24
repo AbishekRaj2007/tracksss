@@ -56,7 +56,8 @@ class SettingsControls(
     val files: FileActions,
     val onBackUp: () -> Unit,
     val onRestore: () -> Unit,
-    val onExport: () -> Unit
+    val onExport: () -> Unit,
+    val localSync: @Composable () -> Unit = {}
 )
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -91,6 +92,8 @@ fun SettingsScreen(controls: SettingsControls, paymentCount: Int, onBack: () -> 
                     }
                 ) { Text(stringResource(R.string.lock_title)) }
             }
+
+            controls.localSync()
 
             SectionTitle(stringResource(R.string.backup_title))
             Panel(Modifier.padding(panelPadding)) {

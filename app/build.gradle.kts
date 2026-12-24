@@ -96,7 +96,7 @@ dependencies {
     testImplementation(libs.robolectric)
 }
 
-/** Fails if the final manifest, including everything libraries add, could send data off the phone. */
+/** Local sync uses TLS. Keep cleartext and Android cloud backup disabled in the merged manifest. */
 abstract class CheckManifestPrivacy : DefaultTask() {
     @get:InputFile
     @get:PathSensitive(PathSensitivity.NONE)
@@ -107,7 +107,7 @@ abstract class CheckManifestPrivacy : DefaultTask() {
         val text = manifest.get().asFile.readText()
         val problems =
             buildList {
-                if ("\"android.permission.INTERNET\"" in text) add("requests the INTERNET permission")
+                if ("android:usesCleartextTraffic=\"false\"" !in text) add("does not turn off cleartext traffic")
                 if ("android:allowBackup=\"false\"" !in text) add("does not turn off Android backup")
             }
         if (problems.isNotEmpty()) throw GradleException("The merged manifest ${problems.joinToString(" and ")}.")
@@ -120,7 +120,7 @@ androidComponents {
         val privacyCheck =
             tasks.register<CheckManifestPrivacy>("check${name}ManifestPrivacy") {
                 group = "verification"
-                description = "Checks that the ${variant.name} app cannot use the internet or cloud backup."
+                description = "Checks that the ${variant.name} app disables cleartext traffic and cloud backup."
                 manifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
             }
         tasks.named("check") { dependsOn(privacyCheck) }

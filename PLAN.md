@@ -31,7 +31,7 @@ only work done was a few taps on things an alert can't know (a split, a loan, a 
 ### What would make this a failure even if it works
 - It needs daily upkeep.
 - Totals are wrong because of duplicates or missed payments, so they can't be trusted.
-- Financial data leaves the phone.
+- Financial data reaches a server or an unpaired device.
 
 ---
 
@@ -107,7 +107,14 @@ monthly overview with trends and category drill-down, a filterable transaction t
 and per-friend opening and closing balances with itemised entries. The app sandbox
 grants read access to files chosen by the user. Imported records stay in memory and
 the interface shows the backup timestamp. It uses the Mac’s time zone for month
-boundaries. See the README for the native build command.
+boundaries.
+
+An optional read-only sync session listens on the phone’s private Wi-Fi IPv4 address
+while Settings → Mac sync stays open. The Mac compares the displayed certificate
+fingerprint, then pins the full certificate for a session protected by a fresh code.
+It polls the phone directly and only replaces the dashboard after decoding a complete
+snapshot. Sync omits raw alerts, bank references and account endings. The phone remains
+the editable ledger. See the README for pairing and the native build command.
 
 ### Monthly settlements
 
@@ -319,7 +326,7 @@ Everything that can make a total wrong lives in `core`, where it can be tested q
 - RCS chat messages may not appear in the SMS inbox. Notification access covers some of these.
 
 ### Privacy
-- No internet permission, analytics, ads or crash reporting service. A test checks the final manifest.
+- No analytics, ads or crash reporting. The merged manifest check requires cleartext traffic and cloud backup to stay off.
 - Android cloud backup is off, so the database isn't copied to a Google account.
 - Text from ignored messages, including OTPs, is never stored or logged.
 - Notification access reads only the apps chosen in Settings.
@@ -336,7 +343,7 @@ Each milestone ends with something that can be run and checked. Finish its check
 ### M0: Setup
 - [x] Android SDK (already installed through Homebrew; platform 37.2 added; Android Studio isn't needed)
 - [x] Create the `core` and `app` modules, version catalog, lint and formatting
-- [x] Add the test that fails if the app requests internet access or allows Android backup
+- [x] Check that the app disables cleartext traffic and Android cloud backup
 - [x] Turn on USB debugging on the phone
 
 **Done when:** an empty app opens on the phone, and tests pass with one command.

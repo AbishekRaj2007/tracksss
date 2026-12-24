@@ -49,7 +49,8 @@ Voice uses Android’s on-device English recognizer and a small local model for 
 
 ## Privacy
 
-Tracksss has no internet permission. Its ledger, voice interpretation, and statement previews stay on the device. SMS and notification access are optional, and Tracksss only processes app notifications from sources you allow. The app does not store voice recordings or transcripts.
+Tracksss calculates ledger balances, interprets voice commands, and prepares statements locally.
+The optional Mac sync uses Android’s network permission to connect over Wi-Fi. There is no cloud service. SMS and notification access are optional, and Tracksss only processes app notifications from sources you allow. The app does not store voice recordings or transcripts.
 
 Sharing is explicit. A WhatsApp preview contains the selected friend’s opening and closing balances for that month. You can opt in to include their itemised activity. You choose the recipient and send the message in WhatsApp.
 
@@ -60,6 +61,13 @@ searchable transaction table, and itemised friend statements. It starts with sam
 Choose **Open backup** to view a file exported from the Android app. Imported records
 stay in memory until you clear them or quit. The dashboard uses your Mac’s current
 time zone to group transactions into months.
+
+For live updates, open **Settings → Mac sync → Start Mac sync** on your phone and
+leave that screen open. On the Mac, choose **Connect phone**, enter the Wi-Fi address
+shown on the phone, and check that both fingerprints match before entering the pairing
+code. The Mac refreshes about every eight seconds and offers **Sync now**. The code
+expires when you stop the phone session or leave its screen. The dashboard keeps the
+last received copy in memory until cleared or closed.
 
 Build with macOS Command Line Tools and a compatible macOS SDK. The build runs ledger
 checks and creates an ad hoc signed bundle for the current Mac architecture.

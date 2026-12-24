@@ -45,6 +45,14 @@ struct Dashboard: View {
     @State private var month = Calendar.current.dateInterval(of: .month, for: .now)!.start
     @State private var category: String?
     @State private var opening = false
+    @State private var pairing = false
+    @State private var connection: UUID?
+    @State private var phone: PhoneIdentity?
+    @State private var code = ""
+    @State private var syncTag: String?
+    @State private var syncing = false
+    @State private var lastSync: Date?
+    @State private var syncProblem: String?
     @State private var loading = false
     @State private var error: String?
 
@@ -78,6 +86,24 @@ struct Dashboard: View {
         .background(Theme.background)
         .foregroundStyle(Theme.primary)
         .tint(Theme.violet)
+        .sheet(isPresented: $pairing) {
+            PairPhoneSheet { phone, code, snapshot, tag in
+                show(snapshot)
+                self.phone = phone
+                self.code = code
+                syncTag = tag
+                lastSync = .now
+                syncProblem = nil
+                connection = UUID()
+            }
+        }
+        .task(id: connection) {
+            guard let connection else { return }
+            while !Task.isCancelled && self.connection == connection {
+                do { try await Task.sleep(for: .seconds(8)) } catch { break }
+                await syncNow()
+            }
+        }
         .fileImporter(isPresented: $opening, allowedContentTypes: [.json]) { result in
             do {
                 let url = try result.get()
@@ -130,16 +156,23 @@ struct Dashboard: View {
             Spacer()
             Divider().overlay(Theme.border)
             VStack(alignment: .leading, spacing: 8) {
-                Label(sample ? "Sample data" : "Local backup", systemImage: sample ? "sparkle" : "lock")
+                Label(sample ? "Sample data" : lastSync == nil ? "Local backup" : "Phone snapshot",
+                      systemImage: sample ? "sparkle" : "lock")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(Theme.violet)
                 Text(sample ? "Open your Android backup to see your own ledger."
-                            : "Imported records are held for this session.")
+                            : "Records are held for this session.")
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if phone != nil {
+                    Button("Disconnect phone") { disconnect() }
+                        .buttonStyle(.link).font(.system(size: 11))
+                }
                 if !sample {
-                    Button("Clear imported backup") {
+                    Button("Clear snapshot") {
+                        disconnect()
+                        lastSync = nil
                         ledger = try? Demo.ledger()
                         sample = true
                         month = Calendar.current.dateInterval(of: .month, for: .now)!.start
@@ -168,6 +201,17 @@ struct Dashboard: View {
             VStack(alignment: .trailing, spacing: 7) {
                 HStack(spacing: 12) {
                     monthPicker
+                    if phone != nil {
+                        Button {
+                            Task { await syncNow() }
+                        } label: {
+                            Label(syncing ? "Syncing…" : "Sync now", systemImage: "arrow.clockwise")
+                        }
+                        .disabled(syncing || loading)
+                    } else {
+                        Button { pairing = true } label: { Label("Connect phone", systemImage: "iphone") }
+                            .disabled(loading)
+                    }
                     Button { opening = true } label: {
                         Label(loading ? "Opening…" : "Open backup", systemImage: "folder")
                     }
@@ -176,7 +220,12 @@ struct Dashboard: View {
                     .tint(Theme.violet.opacity(0.76))
                     .disabled(loading)
                 }
-                if let ledger, !sample {
+                if let syncProblem {
+                    Text(syncProblem).font(.system(size: 11)).foregroundStyle(Theme.sand)
+                } else if let lastSync {
+                    Text("Last synced · \(lastSync.formatted(date: .abbreviated, time: .shortened))")
+                        .font(.system(size: 11)).foregroundStyle(Theme.secondary)
+                } else if let ledger, !sample {
                     Text("Snapshot · \(ledger.createdAt.formatted(date: .abbreviated, time: .shortened))")
                         .font(.system(size: 11)).foregroundStyle(Theme.secondary)
                 }
@@ -218,14 +267,57 @@ struct Dashboard: View {
                 }
                 return try Ledger(data: Data(contentsOf: url, options: .mappedIfSafe))
             }.value
-            ledger = imported
-            sample = false
-            category = nil
-            let date = imported.transactions.first?.date ?? imported.createdAt
-            month = Calendar.current.dateInterval(of: .month, for: date)!.start
-            section = .overview
+            disconnect()
+            lastSync = nil
+            show(imported)
         } catch {
             self.error = (error as? ImportProblem)?.errorDescription ?? "The selected file couldn’t be read."
         }
     }
+
+    private func show(_ snapshot: Ledger) {
+        ledger = snapshot
+        sample = false
+        category = nil
+        let date = snapshot.transactions.first?.date ?? snapshot.createdAt
+        month = Calendar.current.dateInterval(of: .month, for: date)!.start
+        section = .overview
+    }
+
+    private func disconnect() {
+        connection = nil
+        phone = nil
+        code = ""
+        syncTag = nil
+        syncProblem = nil
+        syncing = false
+    }
+
+    @MainActor
+    private func syncNow() async {
+        guard let phone, let connection, !syncing, !loading else { return }
+        syncing = true
+        defer { if self.connection == connection { syncing = false } }
+        do {
+            let (snapshot, tag) = try await PhoneSync.refresh(phone, code: code, tag: syncTag)
+            guard self.connection == connection, !Task.isCancelled else { return }
+            if let snapshot {
+                ledger = snapshot
+                let calendar = Calendar.current
+                let newest = max(snapshot.transactions.first?.date ?? snapshot.createdAt, snapshot.createdAt)
+                let oldest = min(snapshot.transactions.last?.date ?? snapshot.createdAt, newest)
+                let earliestMonth = calendar.dateInterval(of: .month, for: oldest)!.start
+                let latestMonth = calendar.dateInterval(of: .month, for: newest)!.start
+                month = min(latestMonth, max(earliestMonth, month))
+            }
+            syncTag = tag
+            lastSync = .now
+            syncProblem = nil
+        } catch {
+            guard self.connection == connection, !Task.isCancelled else { return }
+            if PhoneSync.requiresPairing(error) { disconnect() }
+            syncProblem = PhoneSync.message(error)
+        }
+    }
+
 }
